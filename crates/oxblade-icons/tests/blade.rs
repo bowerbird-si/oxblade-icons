@@ -90,7 +90,7 @@ fn rust_and_blade_choose_the_longest_registered_prefix() -> Result<(), Box<dyn s
         .set(IconSet::from_static(
             "brand",
             "brand",
-            &[("set-dot", "<svg id=\"short\"/>")],
+            &[("set", "<svg id=\"bare\"/>"), ("set-dot", "<svg id=\"short\"/>")],
         ))
         .set(IconSet::from_static(
             "brand-set",
@@ -99,10 +99,15 @@ fn rust_and_blade_choose_the_longest_registered_prefix() -> Result<(), Box<dyn s
         ))
         .build()?;
     assert_eq!(icons.icon("brand-set-dot")?.to_html(), "<svg id=\"exact\"/>");
+    assert_eq!(icons.icon("brand-set")?.to_html(), "<svg id=\"bare\"/>");
     let env = blade::register(Environment::builder(MemoryLoader::new()), Arc::new(icons)).build();
     assert_eq!(
         env.render_str("<x-brand-set-dot />", Default::default())?,
         "<svg id=\"exact\"/>"
+    );
+    assert_eq!(
+        env.render_str("<x-brand-set />", Default::default())?,
+        "<svg id=\"bare\"/>"
     );
     Ok(())
 }

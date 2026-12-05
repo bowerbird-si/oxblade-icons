@@ -327,17 +327,15 @@ impl Icons {
             .sets
             .iter()
             .filter_map(|set| {
-                let tail = name.strip_prefix(&set.prefix)?;
-                let icon = if tail.is_empty() {
-                    name
-                } else {
-                    tail.strip_prefix('-')?
-                };
-                Some((set, icon))
+                let tail = name.strip_prefix(&set.prefix)?.strip_prefix('-')?;
+                (!tail.is_empty()).then_some((set, tail))
             })
             .max_by_key(|(set, _)| set.prefix.len());
         if let Some((set, icon)) = matched {
             return Ok((Some(set), icon));
+        }
+        if let Some(set) = self.sets.iter().find(|set| set.prefix == name) {
+            return Ok((Some(set), name));
         }
         Ok((self.sets.iter().find(|set| set.name == "default"), name))
     }
