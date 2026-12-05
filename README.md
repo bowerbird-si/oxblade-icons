@@ -137,7 +137,7 @@ The `blade` feature is tested with oxblade 0.2, and the `laravel` feature with l
 oxblade-laravel 0.2.
 
 <!-- kit:counts -->
-13 tests · 14 PHP fixtures · 1 fuzz target (counted by `kit readme`)
+14 tests · 14 PHP fixtures · 1 fuzz target (counted by `kit readme`)
 <!-- /kit:counts -->
 
 ## Contributing

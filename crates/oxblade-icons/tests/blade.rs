@@ -106,3 +106,24 @@ fn rust_and_blade_choose_the_longest_registered_prefix() -> Result<(), Box<dyn s
     );
     Ok(())
 }
+
+#[test]
+fn json_text_in_a_template_attribute_map_is_plain() -> Result<(), Box<dyn std::error::Error>> {
+    use oxblade::value::{Value, ValueMap};
+    let icons = Icons::builder()
+        .set(IconSet::from_static(
+            "demo",
+            "demo",
+            &[("dot", "<svg><circle/></svg>")],
+        ))
+        .build()?;
+    let env = blade::register(Environment::builder(MemoryLoader::new()), Arc::new(icons)).build();
+    let mut data = ValueMap::new();
+    let json = serde_json::json!({"title": "A < B", "data-active": true});
+    data.insert("attributes".into(), Value::Json(&json));
+    assert_eq!(
+        env.render_str("@svg('demo-dot', attributes)", data)?,
+        "<svg title=\"A < B\" data-active=\"1\" role=\"img\"><title>A &lt; B</title><circle/></svg>"
+    );
+    Ok(())
+}

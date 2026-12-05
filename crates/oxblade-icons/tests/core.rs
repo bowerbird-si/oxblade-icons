@@ -230,8 +230,9 @@ fn attributes_and_titles_only_enter_actual_svg_elements() -> oxblade_icons::Resu
         "<svg/>",
         "</svg>",
     );
+    static SVG: &[(&str, &str)] = &[("dot", ICON)];
     let icons = Icons::builder()
-        .set(IconSet::from_static("shape", "shape", &[("dot", ICON)]))
+        .set(IconSet::from_static("shape", "shape", SVG))
         .build()?;
     let svg = icons.svg_with("shape-dot", Attributes::new().set("title", "A < B"))?;
     assert_eq!(
