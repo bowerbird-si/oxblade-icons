@@ -1,0 +1,80 @@
+# The PHP parity contract for this port. Format: the kit's parity/README.md.
+# Validate with `scripts/kit parity validate`; the README's parity table is generated from it.
+schema = 1
+
+[upstream]
+package = "blade-ui-kit/blade-icons"
+version = "1.11.0"
+commit = "9a6e9f0cd96f482d01d4c5c32166119c59e514fc"     # the full commit SHA of that release
+license = "MIT"
+url = "https://github.com/driesvints/blade-icons"
+
+[environment]
+# The normative PHP environment, pinned by digest. Fixtures generated elsewhere are not committed.
+image = "dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65fbb475cc0d2f75240e49a20584712bbe155b033814"
+php = "8.4"
+
+[environment.packages]
+"blade-ui-kit/blade-icons" = "1.11.0"
+"blade-ui-kit/blade-heroicons" = "2.7.0"
+"mallardduck/blade-lucide-icons" = "2.0.38"
+
+[regenerate]
+setup = "install-php-extensions @composer >/dev/null"
+command = "conformance/generate.sh"
+outputs = ["conformance/fixtures"]
+
+[fixtures]
+count = 14
+source = "self"
+
+[parity]
+level = "core"
+verified = 2026-12-05
+
+[[ability]]
+id = "factory-svg"
+upstream = "Factory::svg and Svg::toHtml"
+status = "covered"
+tests = ["crates/oxblade-icons/tests/core.rs::matches_pinned_php_factory"]
+core = true
+
+[[ability]]
+id = "attribute-name-and-title-safety"
+upstream = "Factory and fluent attributes"
+status = "diverged"
+reason = "Plain title text and fluent attributes escape markup where needed. Trusted values preserve PHP output, and invalid or event-handler attribute names are rejected."
+tests = ["crates/oxblade-icons/tests/core.rs::title_escapes_text_and_trusted_title_preserves_php_bytes", "crates/oxblade-icons/tests/core.rs::fluent_escaping_and_key_validation"]
+core = true
+
+[[ability]]
+id = "repeat-title"
+upstream = "Repeated Svg::toHtml on the same instance"
+status = "diverged"
+reason = "Rendering does not mutate the source or insert extra title elements on subsequent renders."
+tests = ["crates/oxblade-icons/tests/core.rs::title_escapes_text_and_trusted_title_preserves_php_bytes"]
+core = true
+
+[[ability]]
+id = "packaged-sets"
+upstream = "Rendering PHP Blade Heroicons and Blade Lucide SVG data"
+status = "covered"
+tests = ["crates/oxblade-icons/tests/sets.rs::generated_sets_match_php_digests"]
+core = true
+
+[[ability]]
+id = "blade-extensions"
+upstream = "Blade svg() and @svg, icon and prefixed set components"
+status = "covered"
+tests = ["crates/oxblade-icons/tests/blade.rs::renders_helper_directive_and_components", "crates/oxblade-icons/tests/blade.rs::missing_prefix_component_does_not_use_fallback"]
+core = true
+
+[[ability]]
+id = "deferred-svg"
+upstream = "Svg deferred stack output"
+status = "planned"
+
+[[ability]]
+id = "icon-cache"
+upstream = "icons:cache and icons:clear for PHP filesystem manifests"
+status = "planned"

@@ -1,0 +1,15 @@
+{
+    "name": "bowerbird-si/oxblade-icons-conformance",
+    "description": "The PHP oracle for oxblade-icons's conformance fixtures.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "blade-ui-kit/blade-heroicons": "2.7.0",
+        "blade-ui-kit/blade-icons": "1.11.0",
+        "mallardduck/blade-lucide-icons": "2.0.38"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

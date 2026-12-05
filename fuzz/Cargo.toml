@@ -1,0 +1,21 @@
+[package]
+name = "oxblade-icons-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+oxblade-icons = { path = "../crates/oxblade-icons", default-features = false }
+
+[[bin]]
+name = "lookup_and_render"
+path = "fuzz_targets/lookup_and_render.rs"
+test = false
+doc = false
+bench = false

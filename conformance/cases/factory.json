@@ -1,0 +1,14 @@
+{
+  "cases": [
+    {"id":"merge-nested-xml","name":"demo-dot","class":"ico","attrs":[["z",3],["stroke-width","1.5"],"x-cloak"]},
+    {"id":"array-class-boolean","name":"demo-flags.be","attrs":[["class","verbatim"],["hidden",true],["data-b",false]]},
+    {"id":"class-leading-zeros","name":"demo-flags.be","class":"0"},
+    {"id":"unknown-prefix","name":"foreign-flag"},
+    {"id":"set-fallback","name":"demo-missing","class":"fallback"},
+    {"id":"global-fallback","name":"unknown-missing","attrs":[["data-x","<&\""]]},
+    {"id":"missing-without-fallback","name":"unknown-missing","global_fallback":false},
+    {"id":"title-role-order","name":"default-icon","attrs":[["role","old"],["title","A & B \""]]},
+    {"id":"trusted-title-backref","name":"default-icon","attrs":[["title","$0 <b>"]],"trusted":true},
+    {"id":"fluent-overwrite","name":"demo-flags.be","attrs":[["width",16]],"fluent":[["width",24],["dataFoo","a\"b"],"xCloak"],"trusted":true}
+  ]
+}

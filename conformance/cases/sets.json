@@ -1,0 +1,8 @@
+{
+  "cases": [
+    {"id":"heroicon-outline-home","name":"heroicon-o-home","class":"w-6","attrs":[["height",24],["aria-label","Home"]]},
+    {"id":"heroicon-micro-home","name":"heroicon-c-home","attrs":[["title","Home & away"]]},
+    {"id":"lucide-map-pin","name":"lucide-map-pin","class":"w-4","attrs":[["stroke-width","1.5"],"x-cloak"]},
+    {"id":"lucide-map","name":"lucide-map","attrs":[["role","img"],["data-currency","€"]]}
+  ]
+}
