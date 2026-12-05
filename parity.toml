@@ -52,7 +52,7 @@ id = "insertion-boundaries"
 upstream = "SVG tag and title insertion"
 status = "diverged"
 reason = "Insertion observes markup boundaries and keeps titles inside real SVG elements rather than rewriting the contents of comments, CDATA and quoted attributes."
-tests = ["crates/oxblade-icons/tests/core.rs::attributes_and_titles_only_enter_actual_svg_elements"]
+tests = ["crates/oxblade-icons/tests/core.rs::attributes_and_titles_only_enter_actual_svg_elements", "crates/oxblade-icons/tests/core.rs::rejects_sources_with_html_integration_points"]
 core = true
 
 [[ability]]

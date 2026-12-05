@@ -195,6 +195,7 @@ pub struct Svg {
     name: String,
     contents: String,
     attributes: Attributes,
+    opening_tags: Vec<SvgOpening>,
 }
 
 impl Svg {
@@ -210,10 +211,12 @@ impl Svg {
                 *text = text.replace('"', "&quot;");
             }
         }
+        let opening_tags = svg_openings(&contents).ok_or_else(|| Error::InvalidSvg(name.clone()))?;
         Ok(Self {
             name,
             contents,
             attributes,
+            opening_tags,
         })
     }
 
@@ -272,7 +275,7 @@ impl Svg {
                 }
             }
         }
-        render_svg(&self.contents, &opening, title)
+        render_svg(&self.contents, &self.opening_tags, &opening, title)
     }
 }
 
@@ -282,73 +285,212 @@ impl fmt::Display for Svg {
     }
 }
 
-// Preserve source bytes, but only inject values at real SVG opening tags. A
-// quoted > does not end a tag, and comments and CDATA are never insertion sites.
-fn render_svg(source: &str, opening: &str, title: Option<&AttrValue>) -> String {
-    let title_text = title.map(|v| v.as_str().replace('<', "&lt;").replace('>', "&gt;"));
-    let mut out = String::with_capacity(source.len());
+#[derive(Clone, Debug)]
+struct SvgOpening {
+    start: usize,
+    name_end: usize,
+    end: usize,
+    self_closing: bool,
+}
+
+// A deliberately narrow passive subset. Inline HTML must not switch parsing
+// modes in the middle of a source where we plan to insert caller data.
+fn svg_openings(source: &str) -> Option<Vec<SvgOpening>> {
+    let mut openings = Vec::new();
+    let mut stack = Vec::<&str>::new();
     let mut cursor = 0;
-    let mut written = 0;
-    let mut inert = Vec::<&str>::new();
     while let Some(offset) = source[cursor..].find('<') {
         let start = cursor + offset;
+        if stack.is_empty() && !trim_php(&source[cursor..start]).is_empty() {
+            return None;
+        }
         let rest = &source[start..];
-        if let Some((head, tail)) = [("<!--", "-->"), ("<![CDATA[", "]]>"), ("<?", "?>")]
-            .into_iter()
-            .find(|(head, _)| rest.starts_with(head))
-        {
-            let Some(end) = rest[head.len()..].find(tail) else {
-                break;
-            };
-            cursor = start + head.len() + end + tail.len();
+        if let Some(comment) = rest.strip_prefix("<!--") {
+            let (body, _) = comment.split_once("-->")?;
+            if body.starts_with('>')
+                || body.starts_with("->")
+                || body.contains("--")
+                || body.ends_with('-')
+                || stack.last().is_some_and(|tag| text_only(tag))
+            {
+                return None;
+            }
+            cursor = start + 4 + body.len() + 3;
             continue;
         }
-        // Do not transform documents containing declarations (including DTDs).
-        if rest.starts_with("<!") {
-            return source.to_owned();
+        if let Some(cdata) = rest.strip_prefix("<![CDATA[") {
+            if stack.is_empty() || stack.last().is_some_and(|tag| text_only(tag)) {
+                return None;
+            }
+            cursor = start + 9 + cdata.find("]]>")? + 3;
+            continue;
         }
         let closing = rest.starts_with("</");
-        let name_start = usize::from(closing) + 1;
-        let name_len = rest[name_start..]
-            .bytes()
-            .take_while(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b':' | b'-' | b'.'))
-            .count();
-        let name_end = name_start + name_len;
-        if name_len == 0 {
-            cursor = start + name_start;
-            continue;
-        }
+        let name_start = 1 + usize::from(closing);
+        let name_end = xml_name_end(rest.as_bytes(), name_start)?;
         let name = &rest[name_start..name_end];
-        let Some(end) = end_of_tag(rest, name_end) else {
-            break;
-        };
-        cursor = start + end + 1;
-        let self_closing = rest[..end].ends_with('/');
+        if !allowed_svg_element(name) {
+            return None;
+        }
         if closing {
-            if inert
-                .last()
-                .is_some_and(|active| active.eq_ignore_ascii_case(name))
-            {
-                inert.pop();
+            let mut end = name_end;
+            whitespace(rest.as_bytes(), &mut end);
+            if rest.as_bytes().get(end) != Some(&b'>') || stack.pop() != Some(name) {
+                return None;
             }
+            cursor = start + end + 1;
             continue;
         }
-        if !self_closing && inert_element(name) {
-            inert.push(name);
-            continue;
+        if (stack.is_empty() && (name != "svg" || !openings.is_empty()))
+            || stack.last().is_some_and(|tag| text_only(tag))
+        {
+            return None;
         }
-        let tag_delimiter = rest
-            .as_bytes()
-            .get(name_end)
-            .is_some_and(|byte| byte.is_ascii_whitespace() || matches!(byte, b'/' | b'>'));
-        if !inert.is_empty() || name != "svg" || !tag_delimiter {
-            continue;
+        let (end, self_closing) = open_tag_end(rest, name_end)?;
+        cursor = start + end;
+        if name == "svg" {
+            openings.push(SvgOpening {
+                start,
+                name_end: start + name_end,
+                end: cursor,
+                self_closing,
+            });
         }
-        let after_name = &rest[name_end..=end];
-        out.push_str(&source[written..start]);
+        if !self_closing {
+            stack.push(name);
+        }
+    }
+    (stack.is_empty() && !openings.is_empty() && trim_php(&source[cursor..]).is_empty()).then_some(openings)
+}
+
+fn whitespace(bytes: &[u8], cursor: &mut usize) {
+    while bytes
+        .get(*cursor)
+        .is_some_and(|b| matches!(b, b' ' | b'\t' | b'\n' | b'\r'))
+    {
+        *cursor += 1;
+    }
+}
+
+fn xml_name_end(bytes: &[u8], from: usize) -> Option<usize> {
+    let first = *bytes.get(from)?;
+    if !first.is_ascii_alphabetic() && first != b'_' {
+        return None;
+    }
+    Some(
+        from + bytes[from..]
+            .iter()
+            .take_while(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b':' | b'-' | b'.'))
+            .count(),
+    )
+}
+
+fn open_tag_end(text: &str, mut cursor: usize) -> Option<(usize, bool)> {
+    let bytes = text.as_bytes();
+    loop {
+        let name_end = cursor;
+        whitespace(bytes, &mut cursor);
+        match bytes.get(cursor)? {
+            b'>' => return Some((cursor + 1, false)),
+            b'/' if bytes.get(cursor + 1) == Some(&b'>') => return Some((cursor + 2, true)),
+            _ if cursor == name_end => return None,
+            _ => {}
+        }
+        cursor = xml_name_end(bytes, cursor)?;
+        whitespace(bytes, &mut cursor);
+        if bytes.get(cursor) != Some(&b'=') {
+            return None;
+        }
+        cursor += 1;
+        whitespace(bytes, &mut cursor);
+        let quote = *bytes.get(cursor)?;
+        if !matches!(quote, b'\'' | b'"') {
+            return None;
+        }
+        cursor += 1;
+        while bytes.get(cursor) != Some(&quote) {
+            if *bytes.get(cursor)? == b'<' {
+                return None;
+            }
+            cursor += 1;
+        }
+        cursor += 1;
+    }
+}
+
+fn text_only(name: &str) -> bool {
+    matches!(name, "title" | "desc")
+}
+
+fn allowed_svg_element(name: &str) -> bool {
+    matches!(
+        name,
+        "svg"
+            | "a"
+            | "circle"
+            | "clipPath"
+            | "defs"
+            | "desc"
+            | "ellipse"
+            | "filter"
+            | "g"
+            | "image"
+            | "line"
+            | "linearGradient"
+            | "marker"
+            | "mask"
+            | "path"
+            | "pattern"
+            | "polygon"
+            | "polyline"
+            | "radialGradient"
+            | "rect"
+            | "stop"
+            | "symbol"
+            | "text"
+            | "textPath"
+            | "title"
+            | "tspan"
+            | "use"
+            | "view"
+            | "feBlend"
+            | "feColorMatrix"
+            | "feComponentTransfer"
+            | "feComposite"
+            | "feConvolveMatrix"
+            | "feDiffuseLighting"
+            | "feDisplacementMap"
+            | "feDistantLight"
+            | "feDropShadow"
+            | "feFlood"
+            | "feFuncA"
+            | "feFuncB"
+            | "feFuncG"
+            | "feFuncR"
+            | "feGaussianBlur"
+            | "feImage"
+            | "feMerge"
+            | "feMergeNode"
+            | "feMorphology"
+            | "feOffset"
+            | "fePointLight"
+            | "feSpecularLighting"
+            | "feSpotLight"
+            | "feTile"
+            | "feTurbulence"
+    )
+}
+
+fn render_svg(source: &str, tags: &[SvgOpening], opening: &str, title: Option<&AttrValue>) -> String {
+    let title_text = title.map(|v| v.as_str().replace('<', "&lt;").replace('>', "&gt;"));
+    let mut out = String::with_capacity(source.len());
+    let mut written = 0;
+    for tag in tags {
+        let after_name = &source[tag.name_end..tag.end];
+        out.push_str(&source[written..tag.start]);
         let opening_start = out.len();
         out.push_str(opening);
-        if self_closing && title.is_some() {
+        if tag.self_closing && title.is_some() {
             out.push_str(&after_name[..after_name.len() - 2]);
             out.push('>');
         } else {
@@ -364,46 +506,14 @@ fn render_svg(source: &str, opening: &str, title: Option<&AttrValue>) -> String 
                 out.push_str(text);
             }
             out.push_str("</title>");
-            if self_closing {
+            if tag.self_closing {
                 out.push_str("</svg>");
             }
         }
-        written = cursor;
+        written = tag.end;
     }
     out.push_str(&source[written..]);
     out
-}
-
-fn end_of_tag(text: &str, start: usize) -> Option<usize> {
-    let mut quote = None;
-    for (offset, byte) in text.as_bytes()[start..].iter().copied().enumerate() {
-        match (quote, byte) {
-            (Some(current), b) if current == b => quote = None,
-            (None, b'\'' | b'"') => quote = Some(byte),
-            (None, b'>') => return Some(start + offset),
-            (None, b'<') => return None,
-            _ => {}
-        }
-    }
-    None
-}
-
-fn inert_element(name: &str) -> bool {
-    [
-        "foreignObject",
-        "title",
-        "desc",
-        "script",
-        "style",
-        "textarea",
-        "xmp",
-        "iframe",
-        "noembed",
-        "noframes",
-        "plaintext",
-    ]
-    .iter()
-    .any(|element| element.eq_ignore_ascii_case(name))
 }
 
 // PHP preg_replace interprets a zero backreference as the matched opening tag.

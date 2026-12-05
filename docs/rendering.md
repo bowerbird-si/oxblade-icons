@@ -106,3 +106,10 @@ they are, like PHP's fluent methods.
 | `Deferred` | The `defer` attribute is set to anything but `false`; deferred icons aren't supported |
 
 `Error` implements `std::error::Error` and `Display`, and is `#[non_exhaustive]`.
+
+## Supported source markup
+
+The renderer accepts a passive subset with common shapes, groups, text, gradients and filters.
+It rejects embedded HTML, script and style elements, malformed tags, and markup inside existing
+titles or descriptions. Keep control of every registered SVG and its links. This validation is
+for safe interpolation, not a sanitizer for uploads.

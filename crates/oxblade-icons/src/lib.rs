@@ -29,6 +29,8 @@ pub enum Error {
     InvalidName(String),
     /// An attribute name is invalid or would register a script handler.
     InvalidAttribute(String),
+    /// The source is not a supported SVG document for inline interpolation.
+    InvalidSvg(String),
     /// A set or its prefix is already registered.
     DuplicateSet(String),
     /// A configured fallback does not resolve to an icon.
@@ -43,6 +45,7 @@ impl fmt::Display for Error {
             Self::NotFound(name) => write!(out, "icon {name:?} not found"),
             Self::InvalidName(name) => write!(out, "invalid icon name {name:?}"),
             Self::InvalidAttribute(name) => write!(out, "invalid SVG attribute {name:?}"),
+            Self::InvalidSvg(name) => write!(out, "unsupported inline SVG source for {name:?}"),
             Self::DuplicateSet(name) => write!(out, "duplicate icon set or prefix {name:?}"),
             Self::UnknownFallback(name) => write!(out, "unknown fallback icon {name:?}"),
             Self::Deferred => out.write_str("deferred icons are not supported"),

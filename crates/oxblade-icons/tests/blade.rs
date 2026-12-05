@@ -118,8 +118,8 @@ fn json_text_in_a_template_attribute_map_is_plain() -> Result<(), Box<dyn std::e
         ))
         .build()?;
     let env = blade::register(Environment::builder(MemoryLoader::new()), Arc::new(icons)).build();
-    let mut data = ValueMap::new();
     let json = serde_json::json!({"title": "A < B", "data-active": true});
+    let mut data = ValueMap::new();
     data.insert("attributes".into(), Value::Json(&json));
     assert_eq!(
         env.render_str("@svg('demo-dot', attributes)", data)?,

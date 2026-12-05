@@ -226,7 +226,6 @@ fn attributes_and_titles_only_enter_actual_svg_elements() -> oxblade_icons::Resu
         "<svg data-existing=\"a > b\">",
         "<!-- example <svg> -->",
         "<![CDATA[text <svg>]]>",
-        "<foreignObject><svg/></foreignObject>",
         "<svg/>",
         "</svg>",
     );
@@ -241,10 +240,27 @@ fn attributes_and_titles_only_enter_actual_svg_elements() -> oxblade_icons::Resu
             "<svg title=\"A < B\" role=\"img\" data-existing=\"a > b\"><title>A &lt; B</title>",
             "<!-- example <svg> -->",
             "<![CDATA[text <svg>]]>",
-            "<foreignObject><svg/></foreignObject>",
             "<svg title=\"A < B\" role=\"img\"><title>A &lt; B</title></svg>",
             "</svg>",
         )
     );
+    Ok(())
+}
+
+#[test]
+fn rejects_sources_with_html_integration_points() -> oxblade_icons::Result<()> {
+    static ICONS: &[(&str, &str)] = &[
+        ("foreign", "<svg><foreignObject><textarea/></foreignObject></svg>"),
+        ("title", "<svg><title><b>Text</b></title></svg>"),
+    ];
+    let icons = Icons::builder()
+        .set(IconSet::from_static("shape", "shape", ICONS))
+        .build()?;
+    for name in ["shape-foreign", "shape-title"] {
+        assert!(matches!(
+            icons.svg_with(name, Attributes::new().set("title", "A < B")),
+            Err(Error::InvalidSvg(_))
+        ));
+    }
     Ok(())
 }

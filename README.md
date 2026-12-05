@@ -79,7 +79,10 @@ Every ability is listed in [`parity.toml`](parity.toml), with the tests that cov
 ## Differences from PHP
 
 Attributes and titles are inserted only into SVG start tags, not into comments, CDATA or text. A
-self-closing SVG with a title is expanded so its title stays inside the element.
+self-closing SVG with a title is expanded so its title stays inside the element. SVG sources
+must use the supported passive markup subset. For example, scripts, stylesheets, foreign
+HTML, declarations other than the stripped XML header, and markup inside existing titles
+or descriptions are rejected with `Error::InvalidSvg`.
 
 Rendering matches PHP except where a difference is listed here, with its reason.
 
@@ -137,7 +140,7 @@ The `blade` feature is tested with oxblade 0.2, and the `laravel` feature with l
 oxblade-laravel 0.2.
 
 <!-- kit:counts -->
-14 tests · 14 PHP fixtures · 1 fuzz target (counted by `kit readme`)
+15 tests · 14 PHP fixtures · 1 fuzz target (counted by `kit readme`)
 <!-- /kit:counts -->
 
 ## Contributing
