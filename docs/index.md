@@ -1,8 +1,8 @@
 # oxblade-icons
 
-Rust port of [`blade-ui-kit/blade-icons`](https://github.com/driesvints/blade-icons): render inline SVG icons in Rust and oxblade.
+Render inline SVG icons in Rust and oxblade with the same class and attribute rules as Blade Icons.
 
-The package resolves an icon name such as `heroicon-o-home` to an SVG, merges default and per-call classes
+The renderer ports [`blade-ui-kit/blade-icons`](https://github.com/driesvints/blade-icons). It resolves an icon name such as `heroicon-o-home` to an SVG, merges default and per-call classes
 and attributes the way Blade Icons does, and returns the `<svg>` markup. It works from plain Rust, from
 [oxblade](https://github.com/bowerbird-si/oxblade) templates, and from a Laravel for Rust application.
 Icon artwork comes from separate crates, such as the Heroicons and Lucide sets in
