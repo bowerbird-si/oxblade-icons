@@ -8,7 +8,7 @@ and attributes the way Blade Icons does, and returns the `<svg>` markup. It work
 Icon artwork comes from separate crates, such as the Heroicons and Lucide sets in
 [oxblade-icon-sets](https://github.com/bowerbird-si/oxblade-icon-sets), or from your own SVGs.
 
-The package is in development and not released yet; install it from Git.
+Install the renderer with `cargo add oxblade-icons`.
 
 | If you want to… | Read |
 | --- | --- |

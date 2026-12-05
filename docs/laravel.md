@@ -6,7 +6,7 @@ The `laravel` feature adds a service provider that builds the icon registry from
 
 ```toml
 [dependencies]
-oxblade-icons = { git = "https://github.com/bowerbird-si/oxblade-icons", features = ["laravel"] }
+oxblade-icons = { version = "0.1", features = ["laravel"] }
 oxblade-heroicons = { git = "https://github.com/bowerbird-si/oxblade-icon-sets" }
 ```
 

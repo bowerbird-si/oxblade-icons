@@ -48,6 +48,14 @@ tests = ["crates/oxblade-icons/tests/core.rs::title_escapes_text_and_trusted_tit
 core = true
 
 [[ability]]
+id = "insertion-boundaries"
+upstream = "SVG tag and title insertion"
+status = "diverged"
+reason = "Insertion observes markup boundaries and keeps titles inside real SVG elements rather than rewriting the contents of comments, CDATA and quoted attributes."
+tests = ["crates/oxblade-icons/tests/core.rs::attributes_and_titles_only_enter_actual_svg_elements"]
+core = true
+
+[[ability]]
 id = "repeat-title"
 upstream = "Repeated Svg::toHtml on the same instance"
 status = "diverged"
@@ -67,6 +75,14 @@ id = "blade-extensions"
 upstream = "Blade svg() and @svg, icon and prefixed set components"
 status = "covered"
 tests = ["crates/oxblade-icons/tests/blade.rs::renders_helper_directive_and_components", "crates/oxblade-icons/tests/blade.rs::missing_prefix_component_does_not_use_fallback"]
+core = true
+
+[[ability]]
+id = "multi-part-prefix"
+upstream = "Factory::splitSetAndName"
+status = "diverged"
+reason = "Longest registered prefix wins in both Rust and Blade, including when a set prefix itself contains a hyphen."
+tests = ["crates/oxblade-icons/tests/blade.rs::rust_and_blade_choose_the_longest_registered_prefix"]
 core = true
 
 [[ability]]

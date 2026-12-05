@@ -266,6 +266,22 @@ impl Icons {
         Err(Error::NotFound(name.into()))
     }
 
+    #[cfg(feature = "blade")]
+    pub(crate) fn svg_exact(
+        &self,
+        prefix: &str,
+        icon: &str,
+        class: &str,
+        attributes: Attributes,
+    ) -> Result<Svg> {
+        if let Some(set) = self.sets.iter().find(|set| set.prefix == prefix)
+            && let Some(svg) = set.get(icon)?
+        {
+            return self.prepare(set, icon, &svg, class, attributes);
+        }
+        Err(Error::NotFound(format!("{prefix}-{icon}")))
+    }
+
     /// Prepare an icon with an attribute bag as the second argument.
     pub fn svg_with(&self, name: &str, attributes: Attributes) -> Result<Svg> {
         self.svg(name, "", attributes)
@@ -307,8 +323,20 @@ impl Icons {
 
     fn resolve<'a>(&self, name: &'a str) -> Result<(Option<&IconSet>, &'a str)> {
         lookup_key(name)?;
-        let (prefix, icon) = name.split_once('-').unwrap_or((name, name));
-        if let Some(set) = self.sets.iter().find(|set| set.prefix == prefix) {
+        let matched = self
+            .sets
+            .iter()
+            .filter_map(|set| {
+                let tail = name.strip_prefix(&set.prefix)?;
+                let icon = if tail.is_empty() {
+                    name
+                } else {
+                    tail.strip_prefix('-')?
+                };
+                Some((set, icon))
+            })
+            .max_by_key(|(set, _)| set.prefix.len());
+        if let Some((set, icon)) = matched {
             return Ok((Some(set), icon));
         }
         Ok((self.sets.iter().find(|set| set.name == "default"), name))

@@ -79,11 +79,12 @@ pub fn register_with<L: Loader>(
         for set in icons.sets().filter(|set| !set.prefix().is_empty()) {
             let prefix = set.prefix().to_owned();
             let registry = icons.clone();
-            builder = builder.component_prefix(prefix, move |name, _, cx, out| {
-                if !registry.has(name) {
-                    return Err(render_error(crate::Error::NotFound(name.into())));
-                }
-                out.raw(&render_component(&registry, name, cx.attributes())?)?;
+            builder = builder.component_prefix(prefix.clone(), move |_, suffix, cx, out| {
+                let (class, attrs) = component_arguments(cx.attributes())?;
+                let svg = registry
+                    .svg_exact(&prefix, suffix, &class, attrs)
+                    .map_err(render_error)?;
+                out.raw(&svg.to_html())?;
                 Ok(PrefixComponentRender::Direct)
             });
         }
@@ -161,11 +162,13 @@ struct Icon {
 impl Icon {
     fn render(&self, cx: &ComponentContext<'_, '_>, out: &mut Output) -> Result<()> {
         let icons = cx.service::<Arc<Icons>>()?;
-        out.raw(&render_component(&icons, &self.name, cx.attributes())?)
+        let (class, attrs) = component_arguments(cx.attributes())?;
+        let svg = icons.svg(&self.name, &class, attrs).map_err(render_error)?;
+        out.raw(&svg.to_html())
     }
 }
 
-fn render_component(icons: &Icons, name: &str, bag: &AttributeBag) -> Result<String> {
+fn component_arguments(bag: &AttributeBag) -> Result<(String, Attributes)> {
     let mut attrs = Attributes::new();
     let mut class = String::new();
     for (key, value) in bag.all() {
@@ -181,7 +184,7 @@ fn render_component(icons: &Icons, name: &str, bag: &AttributeBag) -> Result<Str
             attrs = attrs.set(key, value);
         }
     }
-    Ok(icons.svg(name, &class, attrs).map_err(render_error)?.to_html())
+    Ok((class, attrs))
 }
 
 fn convert(value: &AttributeValue) -> Option<AttrValue> {

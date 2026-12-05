@@ -257,10 +257,8 @@ impl Svg {
     pub fn to_html(&self) -> String {
         let title = self.attributes.get("title");
         let mut attributes = self.attributes.clone();
-        let mut contents = self.contents.clone();
-        if let Some(title) = title {
+        if title.is_some() {
             attributes.insert("role".into(), "img".into());
-            contents = titles(&contents, title);
         }
         let mut opening = String::from("<svg");
         for entry in attributes.0 {
@@ -274,7 +272,7 @@ impl Svg {
                 }
             }
         }
-        contents.replace("<svg", &opening)
+        render_svg(&self.contents, &opening, title)
     }
 }
 
@@ -284,25 +282,128 @@ impl fmt::Display for Svg {
     }
 }
 
-fn titles(mut source: &str, value: &AttrValue) -> String {
+// Preserve source bytes, but only inject values at real SVG opening tags. A
+// quoted > does not end a tag, and comments and CDATA are never insertion sites.
+fn render_svg(source: &str, opening: &str, title: Option<&AttrValue>) -> String {
+    let title_text = title.map(|v| v.as_str().replace('<', "&lt;").replace('>', "&gt;"));
     let mut out = String::with_capacity(source.len());
-    while let Some(start) = source.find("<svg") {
-        let Some(end) = source[start..].find('>') else {
+    let mut cursor = 0;
+    let mut written = 0;
+    let mut inert = Vec::<&str>::new();
+    while let Some(offset) = source[cursor..].find('<') {
+        let start = cursor + offset;
+        let rest = &source[start..];
+        if let Some((head, tail)) = [("<!--", "-->"), ("<![CDATA[", "]]>"), ("<?", "?>")]
+            .into_iter()
+            .find(|(head, _)| rest.starts_with(head))
+        {
+            let Some(end) = rest[head.len()..].find(tail) else {
+                break;
+            };
+            cursor = start + head.len() + end + tail.len();
+            continue;
+        }
+        // Do not transform documents containing declarations (including DTDs).
+        if rest.starts_with("<!") {
+            return source.to_owned();
+        }
+        let closing = rest.starts_with("</");
+        let name_start = usize::from(closing) + 1;
+        let name_len = rest[name_start..]
+            .bytes()
+            .take_while(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b':' | b'-' | b'.'))
+            .count();
+        let name_end = name_start + name_len;
+        if name_len == 0 {
+            cursor = start + name_start;
+            continue;
+        }
+        let name = &rest[name_start..name_end];
+        let Some(end) = end_of_tag(rest, name_end) else {
             break;
         };
-        let end = start + end + 1;
-        out.push_str(&source[..end]);
-        out.push_str("<title>");
-        if let AttrValue::Trusted(title) = value {
-            replacement(&mut out, title, &source[start..end]);
-        } else {
-            out.push_str(&value.as_str().replace('<', "&lt;").replace('>', "&gt;"));
+        cursor = start + end + 1;
+        let self_closing = rest[..end].ends_with('/');
+        if closing {
+            if inert
+                .last()
+                .is_some_and(|active| active.eq_ignore_ascii_case(name))
+            {
+                inert.pop();
+            }
+            continue;
         }
-        out.push_str("</title>");
-        source = &source[end..];
+        if !self_closing && inert_element(name) {
+            inert.push(name);
+            continue;
+        }
+        let tag_delimiter = rest
+            .as_bytes()
+            .get(name_end)
+            .is_some_and(|byte| byte.is_ascii_whitespace() || matches!(byte, b'/' | b'>'));
+        if !inert.is_empty() || name != "svg" || !tag_delimiter {
+            continue;
+        }
+        let after_name = &rest[name_end..=end];
+        out.push_str(&source[written..start]);
+        let opening_start = out.len();
+        out.push_str(opening);
+        if self_closing && title.is_some() {
+            out.push_str(&after_name[..after_name.len() - 2]);
+            out.push('>');
+        } else {
+            out.push_str(after_name);
+        }
+        let opening_end = out.len();
+        if let Some(title) = title {
+            out.push_str("<title>");
+            if let AttrValue::Trusted(text) = title {
+                let tag = out[opening_start..opening_end].to_owned();
+                replacement(&mut out, text, &tag);
+            } else if let Some(text) = &title_text {
+                out.push_str(text);
+            }
+            out.push_str("</title>");
+            if self_closing {
+                out.push_str("</svg>");
+            }
+        }
+        written = cursor;
     }
-    out.push_str(source);
+    out.push_str(&source[written..]);
     out
+}
+
+fn end_of_tag(text: &str, start: usize) -> Option<usize> {
+    let mut quote = None;
+    for (offset, byte) in text.as_bytes()[start..].iter().copied().enumerate() {
+        match (quote, byte) {
+            (Some(current), b) if current == b => quote = None,
+            (None, b'\'' | b'"') => quote = Some(byte),
+            (None, b'>') => return Some(start + offset),
+            (None, b'<') => return None,
+            _ => {}
+        }
+    }
+    None
+}
+
+fn inert_element(name: &str) -> bool {
+    [
+        "foreignObject",
+        "title",
+        "desc",
+        "script",
+        "style",
+        "textarea",
+        "xmp",
+        "iframe",
+        "noembed",
+        "noframes",
+        "plaintext",
+    ]
+    .iter()
+    .any(|element| element.eq_ignore_ascii_case(name))
 }
 
 // PHP preg_replace interprets a zero backreference as the matched opening tag.

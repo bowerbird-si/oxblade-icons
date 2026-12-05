@@ -219,3 +219,31 @@ fn kebab(text: &str) -> String {
     }
     out
 }
+
+#[test]
+fn attributes_and_titles_only_enter_actual_svg_elements() -> oxblade_icons::Result<()> {
+    static ICON: &str = concat!(
+        "<svg data-existing=\"a > b\">",
+        "<!-- example <svg> -->",
+        "<![CDATA[text <svg>]]>",
+        "<foreignObject><svg/></foreignObject>",
+        "<svg/>",
+        "</svg>",
+    );
+    let icons = Icons::builder()
+        .set(IconSet::from_static("shape", "shape", &[("dot", ICON)]))
+        .build()?;
+    let svg = icons.svg_with("shape-dot", Attributes::new().set("title", "A < B"))?;
+    assert_eq!(
+        svg.to_html(),
+        concat!(
+            "<svg title=\"A < B\" role=\"img\" data-existing=\"a > b\"><title>A &lt; B</title>",
+            "<!-- example <svg> -->",
+            "<![CDATA[text <svg>]]>",
+            "<foreignObject><svg/></foreignObject>",
+            "<svg title=\"A < B\" role=\"img\"><title>A &lt; B</title></svg>",
+            "</svg>",
+        )
+    );
+    Ok(())
+}

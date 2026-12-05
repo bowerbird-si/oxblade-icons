@@ -4,11 +4,11 @@ This page adds oxblade-icons and a generated icon set to a Rust project and rend
 
 ## Install
 
-The package isn't on crates.io yet. Add it from Git, together with the icon set you want:
+Add the renderer and the icon set you want. The example uses Lucide from its source repository:
 
 ```toml
 [dependencies]
-oxblade-icons = { git = "https://github.com/bowerbird-si/oxblade-icons" }
+oxblade-icons = "0.1"
 oxblade-lucide = { git = "https://github.com/bowerbird-si/oxblade-icon-sets" }
 ```
 

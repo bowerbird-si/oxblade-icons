@@ -28,7 +28,11 @@ The integration targets oxblade 0.2. In a Laravel for Rust application, use the
 <x-heroicon-o-home class="size-6" />
 ```
 
-All four render the same `<svg class="size-6" …>` markup.
+All four render the same `<svg class="size-6" …>` markup. Use an oxblade map for attributes:
+
+```blade
+@svg('heroicon-o-home', 'size-6', { title: 'Home' })
+```
 
 | Form | Arguments | Missing icon |
 | --- | --- | --- |

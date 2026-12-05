@@ -47,3 +47,62 @@ fn missing_prefix_component_does_not_use_fallback() -> Result<(), Box<dyn std::e
     );
     Ok(())
 }
+
+#[test]
+fn prefix_component_reads_a_callback_set_once() -> Result<(), Box<dyn std::error::Error>> {
+    use std::{
+        borrow::Cow,
+        sync::atomic::{AtomicUsize, Ordering},
+    };
+    let reads = Arc::new(AtomicUsize::new(0));
+    let icons = Icons::builder()
+        .set(
+            IconSet::from_lookup("demo", "demo", {
+                let reads = reads.clone();
+                move |key| match key {
+                    "dot" if reads.fetch_add(1, Ordering::SeqCst) == 0 => {
+                        Some(Cow::Borrowed("<svg id=\"exact\"/>"))
+                    }
+                    "backup" => Some(Cow::Borrowed("<svg id=\"fallback\"/>")),
+                    _ => None,
+                }
+            })
+            .fallback("backup"),
+        )
+        .build()?;
+    let env = blade::register(Environment::builder(MemoryLoader::new()), Arc::new(icons)).build();
+    assert_eq!(
+        env.render_str("<x-demo-dot />", Default::default())?,
+        "<svg id=\"exact\"/>"
+    );
+    assert_eq!(reads.load(Ordering::SeqCst), 1);
+    Ok(())
+}
+
+#[test]
+fn rust_and_blade_choose_the_longest_registered_prefix() -> Result<(), Box<dyn std::error::Error>> {
+    let icons = Icons::builder()
+        .set(IconSet::from_static(
+            "default",
+            "",
+            &[("brand-set-dot", "<svg id=\"default\"/>")],
+        ))
+        .set(IconSet::from_static(
+            "brand",
+            "brand",
+            &[("set-dot", "<svg id=\"short\"/>")],
+        ))
+        .set(IconSet::from_static(
+            "brand-set",
+            "brand-set",
+            &[("dot", "<svg id=\"exact\"/>")],
+        ))
+        .build()?;
+    assert_eq!(icons.icon("brand-set-dot")?.to_html(), "<svg id=\"exact\"/>");
+    let env = blade::register(Environment::builder(MemoryLoader::new()), Arc::new(icons)).build();
+    assert_eq!(
+        env.render_str("<x-brand-set-dot />", Default::default())?,
+        "<svg id=\"exact\"/>"
+    );
+    Ok(())
+}
