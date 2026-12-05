@@ -132,3 +132,26 @@ fn json_text_in_a_template_attribute_map_is_plain() -> Result<(), Box<dyn std::e
     );
     Ok(())
 }
+
+#[test]
+fn set_components_can_be_disabled_without_disabling_generic_component()
+-> Result<(), Box<dyn std::error::Error>> {
+    let icons = Icons::builder()
+        .set(IconSet::from_static("demo", "demo", &[("dot", "<svg/>")]))
+        .build()?;
+    let env = blade::register_with(
+        Environment::builder(MemoryLoader::new()),
+        Arc::new(icons),
+        &blade::Options::new()
+            .set_components(false)
+            .icon_component(Some("glyph")),
+    )
+    .build();
+    assert!(env.render_str("<x-demo-dot />", Default::default()).is_err());
+    assert_eq!(
+        env.render_str("<x-glyph name=\"demo-dot\" />", Default::default())?,
+        "<svg/>"
+    );
+    assert_eq!(env.render_str("@svg('demo-dot')", Default::default())?, "<svg/>");
+    Ok(())
+}

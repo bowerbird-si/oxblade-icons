@@ -94,3 +94,15 @@ status = "planned"
 id = "icon-cache"
 upstream = "icons:cache and icons:clear for PHP filesystem manifests"
 status = "planned"
+
+
+[[ability]]
+id = "component-configuration"
+upstream = "Blade Icons component aliases and disabling set components"
+status = "covered"
+tests = ["crates/oxblade-icons/tests/blade.rs::set_components_can_be_disabled_without_disabling_generic_component"]
+
+[[ability]]
+id = "filesystem-disks"
+upstream = "Factory::add ordered filesystem paths and named Illuminate disks"
+status = "planned"

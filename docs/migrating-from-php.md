@@ -39,7 +39,7 @@ See [Blade templates](blade.md) to register them.
 | `sets.*.class`, `attributes`, `fallback` | `IconSet::class`, `attributes`, `fallback`, or `SetConfig` |
 | `class`, `attributes`, `fallback` | `IconsBuilder::class`, `attributes`, `fallback`, or `IconsConfig` |
 | `components.default` | `blade::Options::icon_component(Some("…"))` |
-| `components.disabled = true` | `Options::new().set_components(false).icon_component(None)` |
+| `components.disabled = true` | `Options::new().set_components(false)` |
 | `php artisan icons:cache`, `icons:clear` | not needed; sets are compiled in |
 
 The installation package for a set, such as `blade-ui-kit/blade-heroicons`, becomes a data crate such as
