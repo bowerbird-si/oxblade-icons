@@ -41,16 +41,24 @@ See [Blade templates](blade.md) to register them.
 | `components.default` | `blade::Options::icon_component(Some("…"))` |
 | `components.disabled = true` | `Options::new().set_components(false)` |
 | `php artisan icons:cache`, `icons:clear` | not needed; sets are compiled in |
+| `php artisan blade-icons:generate` | separate data crates from `oxblade-icon-sets` (or `IconSet::from_static` for custom sets) |
 
 The installation package for a set, such as `blade-ui-kit/blade-heroicons`, becomes a data crate such as
 `oxblade-heroicons` from [oxblade-icon-sets](https://oss.bowerbird.si/oxblade-icon-sets/).
 
 ## Behaviour to check
 
-- A `title` from a plain string is escaped inside `<title>`; use `Trusted(...)` for PHP's exact output.
+- A `title` from a plain string or Blade HTML value (`Value::Html`, `AttributeValue::Html`, including `e(...)`) is escaped inside `<title>`; opt in explicitly with `Trusted(...)` in Rust for PHP's exact output.
 - `to_html()` doesn't add a second title when called twice.
 - Attribute names starting with `on` are rejected.
 - Fallbacks must exist when the registry is built.
+
+## Upgrading from oxblade-icons 0.1
+
+Version `0.2` has two breaking changes:
+
+- **oxblade 0.3.4+ and fallible Blade registration:** The `blade` and `laravel` features now require `oxblade` and `oxblade-laravel` `>=0.3.4, <0.4`. `blade::register` and `blade::register_with` return `oxblade::error::Result`, so propagate the error with `?` before `.build()`. `IconsServiceProvider` propagates registration errors during Laravel boot.
+- **Blade HTML values render as plain text:** `Value::Html` and `AttributeValue::Html` (including `e(...)`) no longer opt in to `oxblade_icons::Trusted` or expand replacement references in titles. Keep plain text in templates for untrusted input, or pass `Trusted(...)` explicitly from Rust when you need application-owned markup inside `<title>`.
 
 See [Security](security.md) for the SVG trust boundary, [Troubleshooting](troubleshooting.md) for common
 errors, and the README's [Differences from PHP](../README.md#differences-from-php) section for each
