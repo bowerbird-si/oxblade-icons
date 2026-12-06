@@ -43,7 +43,7 @@ See [Blade templates](blade.md) to register them.
 | `php artisan icons:cache`, `icons:clear` | not needed; sets are compiled in |
 
 The installation package for a set, such as `blade-ui-kit/blade-heroicons`, becomes a data crate such as
-`oxblade-heroicons` from [oxblade-icon-sets](https://github.com/bowerbird-si/oxblade-icon-sets).
+`oxblade-heroicons` from [oxblade-icon-sets](https://oss.bowerbird.si/oxblade-icon-sets/).
 
 ## Behaviour to check
 
@@ -52,5 +52,6 @@ The installation package for a set, such as `blade-ui-kit/blade-heroicons`, beco
 - Attribute names starting with `on` are rejected.
 - Fallbacks must exist when the registry is built.
 
-The README's [Differences from PHP](https://github.com/bowerbird-si/oxblade-icons#differences-from-php)
-section lists each difference with its reason.
+See [Security](security.md) for the SVG trust boundary, [Troubleshooting](troubleshooting.md) for common
+errors, and the README's [Differences from PHP](../README.md#differences-from-php) section for each
+difference with its reason.

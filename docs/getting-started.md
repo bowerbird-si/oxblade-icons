@@ -1,23 +1,36 @@
 # Getting started
 
-This page adds oxblade-icons and a generated icon set to a Rust project and renders a first icon.
+Add oxblade-icons and a generated icon set to a Rust project, build a registry once at startup, and render your first inline SVG icon.
 
 ## Install
 
-Add the renderer and the icon set you want. The example uses Lucide from its source repository:
+Add the renderer and whichever icon set crate you need:
 
 ```toml
 [dependencies]
 oxblade-icons = "0.1"
-oxblade-lucide = { git = "https://github.com/bowerbird-si/oxblade-icon-sets" }
+oxblade-lucide = "0.1"
 ```
 
-`oxblade-heroicons` comes from the same repository. The `blade` feature (on by default) adds the oxblade
-template integration; `laravel` adds the service provider. See [the features table](https://github.com/bowerbird-si/oxblade-icons#installation-and-configuration).
+All eight generated icon sets (`oxblade-heroicons`, `oxblade-lucide`, `oxblade-phosphor`, `oxblade-tabler`, `oxblade-bootstrap-icons`, `oxblade-feather`, `oxblade-fa` and `oxblade-lucide-lab`) are published from [oxblade-icon-sets](https://oss.bowerbird.si/oxblade-icon-sets/).
+
+Choose the Cargo features that match your application:
+
+| Feature | Default | Adds |
+| --- | --- | --- |
+| `blade` | yes | `blade::register` for [oxblade](https://oss.bowerbird.si/oxblade/) 0.2 templates (`svg()`, `@svg`, `<x-icon>`, `<x-{prefix}-{icon}>`) |
+| `laravel` | no | `laravel::IconsServiceProvider`, `IconsConfig`, `embedded_set` and console commands for Laravel for Rust 0.2 |
+
+For the dependency-free core renderer alone (no template engine), turn off default features:
+
+```toml
+[dependencies]
+oxblade-icons = { version = "0.1", default-features = false }
+```
 
 ## Render an icon
 
-Build a registry once, at startup, and keep it for the life of the program:
+Build an `Icons` registry once at startup and keep it for the lifetime of the process (for example in an `Arc<Icons>` or the Laravel service container):
 
 ```rust
 use oxblade_icons::{Attributes, Icons, icon_set};
@@ -34,16 +47,34 @@ fn main() -> oxblade_icons::Result<()> {
 }
 ```
 
-`icon_set!(oxblade_lucide)` turns the generated crate into a registered set with the name `lucide` and the
-prefix `lucide`. The name `lucide-map-pin` means "the `map-pin` icon in the set whose prefix is
-`lucide`". The output is the Lucide SVG with `class="icon w-4"` and `aria-hidden="true"` added to its
-`<svg>` element.
+`icon_set!(oxblade_lucide)` turns the generated crate into a registered set with the name `lucide`, the prefix `lucide`, and its upstream licence notice. The name `lucide-map-pin` resolves `map-pin` in the set whose prefix is `lucide`. The output is the Lucide SVG with `class="icon w-4"` and `aria-hidden="true"` added to its `<svg>` element.
 
-`build()` checks the configuration: set names and prefixes must be unique and well-formed, and every
-fallback must resolve. A mistake fails at startup instead of on a page.
+`build()` validates the configuration up front: set names and prefixes must be unique and well-formed, and every configured fallback must resolve to an existing icon. Configuration mistakes fail at startup instead of when a user opens a page.
+
+## Render without a set crate
+
+To try the renderer with inline SVG data (the same program runs in CI as [`examples/quickstart.rs`](../crates/oxblade-icons/examples/quickstart.rs)):
+
+```rust
+use oxblade_icons::{Attributes, IconSet, Icons};
+
+fn main() -> oxblade_icons::Result<()> {
+    static ICONS: &[(&str, &str)] = &[("dot", "<svg><circle cx=\"8\" cy=\"8\" r=\"2\"/></svg>")];
+    let icons = Icons::builder()
+        .set(IconSet::from_static("demo", "demo", ICONS))
+        .build()?;
+    println!(
+        "{}",
+        icons.svg_with("demo-dot", Attributes::new().size(16).decorative())?
+    );
+    Ok(())
+}
+```
 
 ## Next
 
-- [Icon sets](icon-sets.md): Heroicons names, your own SVGs, per-set defaults and fallbacks.
-- [Rendering icons](rendering.md): attributes, titles and errors.
-- [Blade templates](blade.md): the same icons from oxblade.
+- [Icon sets](icon-sets.md): all generated sets, your own SVGs, defaults and fallbacks.
+- [Rendering icons](rendering.md): attribute bags, titles, accessible labels and error variants.
+- [Blade templates](blade.md): rendering icons in oxblade with `svg()`, `@svg`, `<x-icon>` and prefix tags.
+- [Laravel](laravel.md): registering `IconsServiceProvider`, `IconsConfig` and console commands.
+- [Cookbook](cookbook.md): complete recipes for accessible buttons, custom brand SVGs, dynamic icons and CI checks.

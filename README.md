@@ -8,9 +8,10 @@ Rust port of [`blade-ui-kit/blade-icons`](https://github.com/driesvints/blade-ic
 
 Register icon sets once, then render `<svg>` markup with classes and attributes merged the way Blade Icons
 merges them. Use it from Rust code, from oxblade templates (`svg()`, `@svg`, `<x-icon>` and
-`<x-heroicon-o-home />`), or through a Laravel for Rust service provider. Ready-made Heroicons and Lucide
-sets come from [oxblade-icon-sets](https://github.com/bowerbird-si/oxblade-icon-sets). Output is tested
-against fixtures that PHP itself generates.
+`<x-heroicon-o-home />`), or through a Laravel for Rust service provider. Ready-made sets (Heroicons,
+Lucide, Lucide Lab, Phosphor, Tabler, Bootstrap Icons, Feather and Font Awesome Free) come from
+[oxblade-icon-sets](https://oss.bowerbird.si/oxblade-icon-sets/). Output is tested against fixtures that PHP
+itself generates.
 
 **Status:** alpha.
 
@@ -52,7 +53,7 @@ To use a generated set instead of inline data, add its crate and register it wit
 ```toml
 [dependencies]
 oxblade-icons = "0.1"
-oxblade-lucide = { git = "https://github.com/bowerbird-si/oxblade-icon-sets" }
+oxblade-lucide = "0.1"
 ```
 
 ```rust
@@ -140,7 +141,7 @@ The `blade` feature is tested with oxblade 0.2, and the `laravel` feature with l
 oxblade-laravel 0.2.
 
 <!-- kit:counts -->
-16 tests · 14 PHP fixtures · 1 fuzz target (counted by `kit readme`)
+22 tests · 14 PHP fixtures · 1 fuzz target (counted by `kit readme`)
 <!-- /kit:counts -->
 
 ## Contributing

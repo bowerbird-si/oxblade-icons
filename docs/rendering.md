@@ -101,6 +101,7 @@ they are, like PHP's fluent methods.
 | `NotFound(name)` | The icon and every fallback are missing |
 | `InvalidName(name)` | An icon, set or prefix name has characters outside letters, digits, `-` and `_` (and `.` between parts of an icon name) |
 | `InvalidAttribute(name)` | An attribute name is malformed or starts with `on` |
+| `InvalidSvg(detail)` | A source SVG is malformed or contains rejected elements such as `script`, `style`, `foreignObject` or nested markup in `title`/`desc` |
 | `DuplicateSet(name)` | Two sets share a name or prefix (from `build()`) |
 | `UnknownFallback(name)` | A configured fallback doesn't resolve (from `build()`) |
 | `Deferred` | The `defer` attribute is set to anything but `false`; deferred icons aren't supported |

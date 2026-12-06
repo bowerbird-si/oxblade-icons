@@ -7,7 +7,7 @@ The `laravel` feature adds a service provider that builds the icon registry from
 ```toml
 [dependencies]
 oxblade-icons = { version = "0.1", features = ["laravel"] }
-oxblade-heroicons = { git = "https://github.com/bowerbird-si/oxblade-icon-sets" }
+oxblade-heroicons = "0.1"
 ```
 
 The feature is tested with laravel-rust 0.2 and oxblade-laravel 0.2.
