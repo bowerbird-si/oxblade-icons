@@ -49,16 +49,27 @@ impl Options {
 }
 
 /// Register `svg()`, `@svg`, `<x-icon>`, and one prefix handler per set.
-pub fn register<L: Loader>(builder: EnvironmentBuilder<L>, icons: Arc<Icons>) -> EnvironmentBuilder<L> {
+///
+/// # Errors
+///
+/// Returns the oxblade error if directive registration fails.
+pub fn register<L: Loader>(
+    builder: EnvironmentBuilder<L>,
+    icons: Arc<Icons>,
+) -> Result<EnvironmentBuilder<L>> {
     register_with(builder, icons, &Options::default())
 }
 
 /// Register the template extensions with custom component options.
+///
+/// # Errors
+///
+/// Returns the oxblade error if directive registration fails.
 pub fn register_with<L: Loader>(
     mut builder: EnvironmentBuilder<L>,
     icons: Arc<Icons>,
     options: &Options,
-) -> EnvironmentBuilder<L> {
+) -> Result<EnvironmentBuilder<L>> {
     let helper_icons = icons.clone();
     let directive_icons = icons.clone();
     builder = builder
@@ -68,7 +79,7 @@ pub fn register_with<L: Loader>(
         )
         .directive_fn("svg", move |args, out, _| {
             out.raw(&helper(&directive_icons, args.values())?)
-        });
+        })?;
     if let Some(alias) = &options.icon_component {
         builder = builder
             .component_service(icons.clone())
@@ -89,7 +100,7 @@ pub fn register_with<L: Loader>(
             });
         }
     }
-    builder
+    Ok(builder)
 }
 
 fn render_error(error: impl std::fmt::Display) -> Error {

@@ -65,7 +65,7 @@ fn cookbook_blade_icon_button_component() -> Result<(), Box<dyn std::error::Erro
              <x-icon-button icon=\"ui-trash\" label=\"Delete item\" :icon_only=\"true\" />",
         );
 
-    let env = blade::register(Environment::builder(loader), Arc::new(icons)).build();
+    let env = blade::register(Environment::builder(loader), Arc::new(icons))?.build();
     let html = env.render_json("page", &serde_json::json!({}))?;
     assert!(html.contains("<span>Delete item</span>"));
     assert!(html.contains("aria-label=\"Delete item\""));

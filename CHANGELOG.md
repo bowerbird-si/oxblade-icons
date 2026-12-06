@@ -6,6 +6,28 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** The `blade` and `laravel` features now require `oxblade` and `oxblade-laravel`
+  `>=0.3.4, <0.4`, replacing 0.2. `blade::register` and `blade::register_with` now return
+  `oxblade::error::Result` because directive registration can fail.
+
+### Migration from 0.1
+
+Update your application's direct `oxblade` and `oxblade-laravel` dependencies to
+`">=0.3.4, <0.4"`. Handle the result before building the environment:
+
+```rust
+// Before
+let env = blade::register(builder, icons).build();
+// After
+let env = blade::register(builder, icons)?.build();
+```
+
+Use the same change for `blade::register_with`. Laravel apps still add
+`IconsServiceProvider` as before. Blade registration errors now propagate out of
+application boot. The core renderer and template syntax are unchanged.
+
 ## [0.1.0] - 2026-12-05
 
 ### Added

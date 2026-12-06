@@ -203,12 +203,7 @@ In templates, each set's prefix routes to its set:
 
 **Goal:** Configure `IconsConfig` in a Laravel for Rust app, verify every required icon name in CI, and print third-party licence notices for your notices page.
 
-**Setup:** Enable the `laravel` feature on `oxblade-icons`:
-
-```toml
-[dependencies]
-oxblade-icons = { version = "0.1", features = ["laravel"] }
-```
+**Setup:** Enable the `laravel` feature as shown in the [Laravel install guide](laravel.md#install).
 
 Configure `IconsConfig` and register `IconsServiceProvider` next to `BladeServiceProvider`:
 

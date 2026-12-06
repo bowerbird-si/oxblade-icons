@@ -14,12 +14,13 @@ oxblade-lucide = "0.1"
 
 All eight generated icon sets (`oxblade-heroicons`, `oxblade-lucide`, `oxblade-phosphor`, `oxblade-tabler`, `oxblade-bootstrap-icons`, `oxblade-feather`, `oxblade-fa` and `oxblade-lucide-lab`) are published from [oxblade-icon-sets](https://oss.bowerbird.si/oxblade-icon-sets/).
 
-Choose the Cargo features that match your application:
+Choose the Cargo features that match your application. The table describes this checkout.
+If you install the published 0.1 release from the snippet above, it uses oxblade and oxblade-laravel 0.2.
 
 | Feature | Default | Adds |
 | --- | --- | --- |
-| `blade` | yes | `blade::register` for [oxblade](https://oss.bowerbird.si/oxblade/) 0.2 templates (`svg()`, `@svg`, `<x-icon>`, `<x-{prefix}-{icon}>`) |
-| `laravel` | no | `laravel::IconsServiceProvider`, `IconsConfig`, `embedded_set` and console commands for Laravel for Rust 0.2 |
+| `blade` | yes | `blade::register` for [oxblade](https://oss.bowerbird.si/oxblade/) 0.3 templates (`svg()`, `@svg`, `<x-icon>`, `<x-{prefix}-{icon}>`) |
+| `laravel` | no | `laravel::IconsServiceProvider`, `IconsConfig`, `embedded_set` and console commands for Laravel for Rust 0.2 with oxblade-laravel 0.3 |
 
 For the dependency-free core renderer alone (no template engine), turn off default features:
 

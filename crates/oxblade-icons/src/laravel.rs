@@ -7,7 +7,8 @@ use ::laravel::config::{Config, Env};
 use ::laravel::container::{Container, Registrar};
 use ::laravel::embed::Embedded;
 use ::laravel::foundation::ServiceProvider;
-use oxblade_laravel::register_blade_extensions;
+use oxblade::error::{Error as BladeError, ErrorKind};
+use oxblade_laravel::try_register_blade_extensions;
 
 use crate::{Attributes, Error, IconSet, Icons, blade};
 
@@ -82,12 +83,13 @@ impl ServiceProvider for IconsServiceProvider {
         }
         let sets = self.sets.clone();
         let built = self.built.clone();
-        register_blade_extensions(config, move |builder, config| {
+        try_register_blade_extensions(config, move |builder, config| {
             let config = config.get::<IconsConfig>().cloned().unwrap_or_default();
-            match built.get_or_init(|| build(&sets, &config)) {
-                Ok(icons) => blade::register_with(builder, icons.clone(), &config.components),
-                Err(_) => builder, // the provider's boot hook reports the configuration error
-            }
+            let icons = built
+                .get_or_init(|| build(&sets, &config))
+                .as_ref()
+                .map_err(|error| BladeError::new(ErrorKind::Render, error.to_string(), None))?;
+            blade::register_with(builder, icons.clone(), &config.components)
         });
     }
 

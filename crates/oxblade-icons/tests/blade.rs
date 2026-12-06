@@ -15,7 +15,7 @@ fn renders_helper_directive_and_components() -> Result<(), Box<dyn std::error::E
             &[("dot", "<svg><path/></svg>")],
         ))
         .build()?;
-    let env = blade::register(Environment::builder(MemoryLoader::new()), Arc::new(icons)).build();
+    let env = blade::register(Environment::builder(MemoryLoader::new()), Arc::new(icons))?.build();
     let result = env.render_str(
         concat!(
             "{{ svg('demo-dot', 'helper') }}|@svg('demo-dot', 'directive')|",
@@ -35,11 +35,23 @@ fn renders_helper_directive_and_components() -> Result<(), Box<dyn std::error::E
 }
 
 #[test]
+fn rejects_svg_as_a_reserved_block_closer() -> Result<(), Box<dyn std::error::Error>> {
+    let icons = Icons::builder().build()?;
+    let builder =
+        Environment::builder(MemoryLoader::new()).block_directive_fn("custom", "svg", |_, _, _, _| Ok(()))?;
+    let Err(error) = blade::register(builder, Arc::new(icons)) else {
+        return Err("registering @svg as an inline directive should fail".into());
+    };
+    assert!(error.to_string().contains("@svg"), "{error}");
+    Ok(())
+}
+
+#[test]
 fn missing_prefix_component_does_not_use_fallback() -> Result<(), Box<dyn std::error::Error>> {
     let icons = Icons::builder()
         .set(IconSet::from_static("demo", "demo", &[("dot", "<svg/>")]).fallback("dot"))
         .build()?;
-    let env = blade::register(Environment::builder(MemoryLoader::new()), Arc::new(icons)).build();
+    let env = blade::register(Environment::builder(MemoryLoader::new()), Arc::new(icons))?.build();
     assert!(env.render_str("<x-demo-missing />", Default::default()).is_err());
     assert_eq!(
         env.render_str("@svg('demo-missing')", Default::default())?,
@@ -70,7 +82,7 @@ fn prefix_component_reads_a_callback_set_once() -> Result<(), Box<dyn std::error
             .fallback("backup"),
         )
         .build()?;
-    let env = blade::register(Environment::builder(MemoryLoader::new()), Arc::new(icons)).build();
+    let env = blade::register(Environment::builder(MemoryLoader::new()), Arc::new(icons))?.build();
     assert_eq!(
         env.render_str("<x-demo-dot />", Default::default())?,
         "<svg id=\"exact\"/>"
@@ -100,7 +112,7 @@ fn rust_and_blade_choose_the_longest_registered_prefix() -> Result<(), Box<dyn s
         .build()?;
     assert_eq!(icons.icon("brand-set-dot")?.to_html(), "<svg id=\"exact\"/>");
     assert_eq!(icons.icon("brand-set")?.to_html(), "<svg id=\"bare\"/>");
-    let env = blade::register(Environment::builder(MemoryLoader::new()), Arc::new(icons)).build();
+    let env = blade::register(Environment::builder(MemoryLoader::new()), Arc::new(icons))?.build();
     assert_eq!(
         env.render_str("<x-brand-set-dot />", Default::default())?,
         "<svg id=\"exact\"/>"
@@ -122,7 +134,7 @@ fn json_text_in_a_template_attribute_map_is_plain() -> Result<(), Box<dyn std::e
             &[("dot", "<svg><circle/></svg>")],
         ))
         .build()?;
-    let env = blade::register(Environment::builder(MemoryLoader::new()), Arc::new(icons)).build();
+    let env = blade::register(Environment::builder(MemoryLoader::new()), Arc::new(icons))?.build();
     let json = serde_json::json!({"title": "A < B", "data-active": true});
     let mut data = ValueMap::new();
     data.insert("attributes".into(), Value::Json(&json));
@@ -145,7 +157,7 @@ fn set_components_can_be_disabled_without_disabling_generic_component()
         &blade::Options::new()
             .set_components(false)
             .icon_component(Some("glyph")),
-    )
+    )?
     .build();
     assert!(env.render_str("<x-demo-dot />", Default::default()).is_err());
     assert_eq!(

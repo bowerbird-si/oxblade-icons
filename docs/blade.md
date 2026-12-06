@@ -10,14 +10,25 @@ Build the registry, then pass it to `blade::register` while building the oxblade
 use std::sync::Arc;
 
 use oxblade::{engine::Environment, loader::MemoryLoader};
-use oxblade_icons::{Icons, blade, icon_set};
+use oxblade_icons::{IconSet, Icons, blade};
 
-let icons = Icons::builder().set(icon_set!(oxblade_heroicons)).build()?;
-let env = blade::register(Environment::builder(MemoryLoader::new()), Arc::new(icons)).build();
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let icons = Icons::builder()
+        .set(IconSet::from_static("demo", "demo", &[("dot", "<svg/>")]))
+        .build()?;
+    let env = blade::register(Environment::builder(MemoryLoader::new()), Arc::new(icons))?.build();
+    let html = env.render_str("<x-demo-dot />", Default::default())?;
+    assert_eq!(html, "<svg/>");
+    println!("{html}");
+    Ok(())
+}
 ```
 
-The integration targets oxblade 0.2. In a Laravel for Rust application, use the
-[service provider](laravel.md) instead; it registers the same extensions.
+This example runs in CI as [examples/blade.rs](../crates/oxblade-icons/examples/blade.rs).
+Use `oxblade = ">=0.3.4, <0.4"` with this checkout. `blade::register` and `blade::register_with`
+return an oxblade error if the engine cannot register `@svg`, for example when it is already reserved
+as a block directive's closing tag. In a Laravel for Rust application, use the
+[service provider](laravel.md) instead. It registers the same extensions.
 
 ## The four forms
 
@@ -58,7 +69,7 @@ use oxblade_icons::blade::{self, Options};
 let options = Options::new()
     .icon_component(Some("svg-icon")) // <x-svg-icon name="…"> instead of <x-icon>
     .set_components(true);            // keep <x-heroicon-o-home />
-let env = blade::register_with(Environment::builder(MemoryLoader::new()), Arc::new(icons), &options).build();
+let env = blade::register_with(Environment::builder(MemoryLoader::new()), Arc::new(icons), &options)?.build();
 ```
 
 `icon_component(None)` leaves out the generic component, and `set_components(false)` leaves out the prefix

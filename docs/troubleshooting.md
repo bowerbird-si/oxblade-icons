@@ -72,8 +72,13 @@ Fix the most common build, lookup, fallback, configuration and rendering errors 
 
 **Fix:** Pass additional classes through the second argument of `icons.svg(name, "w-4", attrs)` (or the `class` prop on `<x-icon>` / `@svg`) so global, set and call classes join together.
 
-## Type mismatch at `blade::register` or `IconsServiceProvider` does not register in an `oxblade` 0.3 app
+## Type mismatch at `blade::register` or missing Blade extensions in a Laravel app
 
-**Cause:** `oxblade-icons` 0.1.0 builds its `blade` and `laravel` features against `oxblade` 0.2 and `oxblade-laravel` 0.2. Passing an `oxblade` 0.3 `EnvironmentBuilder` to `blade::register` fails with a type mismatch, and registering `IconsServiceProvider` in an app configured with `oxblade-laravel` 0.3 hooks into the 0.2 extension registry instead of the 0.3 engine.
+**Cause:** The application and oxblade-icons use different minor versions of `oxblade` or
+`oxblade-laravel`. Cargo can resolve both versions, but the environment builders and Blade extension
+registries are not interchangeable.
 
-**Fix:** Pair `oxblade-icons` 0.1 with `oxblade` 0.2 and `oxblade-laravel` 0.2 when using the `blade` or `laravel` features, or disable default features (`default-features = false`) to call `Icons::svg` directly from Rust and register your own helper on `oxblade` 0.3.
+**Fix:** With this checkout, set the application's direct dependencies on `oxblade` and
+`oxblade-laravel` to `">=0.3.4, <0.4"`. Run `cargo tree -d` to look for duplicate versions.
+If you're staying on the published oxblade-icons 0.1 release, pair it with the 0.2 versions of both
+dependencies.

@@ -4,13 +4,18 @@ The `laravel` feature adds a service provider that builds the icon registry from
 
 ## Install
 
+Until the Oxblade 0.3 support ships on crates.io, point Cargo at a checkout of this repository.
+Adjust the path to match your directory layout.
+
 ```toml
 [dependencies]
-oxblade-icons = { version = "0.1", features = ["laravel"] }
+laravel-rust = { version = "0.2", default-features = false }
+oxblade-laravel = ">=0.3.4, <0.4"
+oxblade-icons = { path = "../oxblade-icons/crates/oxblade-icons", features = ["laravel"] }
 oxblade-heroicons = "0.1"
 ```
 
-The feature is tested with laravel-rust 0.2 and oxblade-laravel 0.2.
+The feature is tested with laravel-rust 0.2 and oxblade-laravel 0.3.4.
 
 ## Register the provider
 
@@ -74,7 +79,8 @@ let app = Application::configure()
 Without an `IconsConfig`, the provider reads `ICONS_CLASS` and `ICONS_FALLBACK` from the environment.
 
 The configuration is checked when the application boots. A duplicate set or a fallback that doesn't exist
-makes `boot()` return the error, instead of failing on the first page.
+makes `boot()` return the error, instead of failing on the first page. Blade extension
+registration errors also stop boot.
 
 ## Your own icons
 

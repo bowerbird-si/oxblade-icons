@@ -117,8 +117,8 @@ The crate has two optional layers on top of the core renderer:
 
 | Feature | Default | Adds |
 | --- | --- | --- |
-| `blade` | yes | `blade::register`: the `svg()` helper, `@svg`, `<x-icon>` and one component prefix per set, on [oxblade](https://github.com/bowerbird-si/oxblade) 0.2 |
-| `laravel` | no | `laravel::IconsServiceProvider` and `laravel::IconsConfig`, for Laravel for Rust 0.2 with oxblade-laravel 0.2 |
+| `blade` | yes | `blade::register`: the `svg()` helper, `@svg`, `<x-icon>` and one component prefix per set, on [oxblade](https://github.com/bowerbird-si/oxblade) 0.3 |
+| `laravel` | no | `laravel::IconsServiceProvider` and `laravel::IconsConfig`, for Laravel for Rust 0.2 with oxblade-laravel 0.3 |
 
 For the core renderer alone, turn the default off:
 
@@ -137,11 +137,18 @@ forms, the Laravel provider, and a PHP-to-Rust table.
 | `oxblade-icons` | `laravel-rust` 0.2 | 1.99 |
 <!-- /kit:compatibility -->
 
-The `blade` feature is tested with oxblade 0.2, and the `laravel` feature with laravel-rust 0.2 and
-oxblade-laravel 0.2.
+The upcoming release requires `oxblade` and, with the `laravel` feature, `oxblade-laravel`
+in the range `>=0.3.4, <0.4`. Both are tested at 0.3.4. The published `oxblade-icons` 0.1 release
+still targets both dependencies at 0.2.
+
+If you build a Blade environment directly, handle the registration result before calling `build()`:
+
+```rust
+let env = blade::register(builder, icons)?.build();
+```
 
 <!-- kit:counts -->
-22 tests · 14 PHP fixtures · 1 fuzz target (counted by `kit readme`)
+24 tests · 14 PHP fixtures · 1 fuzz target (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
