@@ -56,8 +56,9 @@ The prefix component fails on a missing icon because in Blade Icons a component 
 that exists. The other forms fall back like `Icons::svg`.
 
 Component attributes follow oxblade's usual rules: a bare attribute such as `x-cloak` arrives as `true` and
-renders as `x-cloak="1"`. Values that oxblade marks as HTML are passed as `Trusted`; plain values are
-text.
+renders as `x-cloak="1"`. All four forms treat values marked as HTML by oxblade, including the result
+of `e(...)`, as plain text in titles and other attributes. Already-encoded entities are not decoded.
+Only the Rust API can opt in to `oxblade_icons::Trusted`.
 
 ## Options
 

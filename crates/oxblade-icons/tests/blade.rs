@@ -35,6 +35,55 @@ fn renders_helper_directive_and_components() -> Result<(), Box<dyn std::error::E
 }
 
 #[test]
+fn blade_html_values_use_text_rules_in_all_four_forms() -> Result<(), Box<dyn std::error::Error>> {
+    use oxblade::value::{Value, ValueMap};
+
+    let icons = Icons::builder()
+        .set(IconSet::from_static(
+            "demo",
+            "demo",
+            &[("dot", "<svg><path/></svg>")],
+        ))
+        .build()?;
+    let env = blade::register(Environment::builder(MemoryLoader::new()), Arc::new(icons))?.build();
+    let templates = [
+        "{{ svg('demo-dot', { title: LABEL, 'data-label': LABEL }) }}",
+        "@svg('demo-dot', { title: LABEL, 'data-label': LABEL })",
+        r#"<x-icon name="demo-dot" :title="LABEL" :data-label="LABEL" />"#,
+        r#"<x-demo-dot :title="LABEL" :data-label="LABEL" />"#,
+    ];
+
+    let escaped_text = r"$0 \0 &lt;script&gt; &quot; &#039;";
+    for (expression, value, attr_text, title_text) in [
+        (
+            "e(label)",
+            Value::string(r#"$0 \0 <script> " '"#),
+            escaped_text,
+            escaped_text,
+        ),
+        (
+            "label",
+            Value::html(r#"$0 \0 <b> " '"#),
+            r"$0 \0 <b> &quot; '",
+            r"$0 \0 &lt;b&gt; &quot; '",
+        ),
+    ] {
+        let expected = format!(
+            r#"<svg title="{attr_text}" data-label="{attr_text}" role="img"><title>{title_text}</title><path/></svg>"#
+        );
+        for template in templates {
+            let mut data = ValueMap::new();
+            data.insert("label".into(), value.clone());
+            let template = template.replace("LABEL", expression);
+            let html = env.render_str(&template, data)?;
+            // Exact output bounds the render and verifies the title contains only literal text.
+            assert_eq!(html, expected, "{template}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn rejects_svg_as_a_reserved_block_closer() -> Result<(), Box<dyn std::error::Error>> {
     let icons = Icons::builder().build()?;
     let builder =

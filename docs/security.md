@@ -16,15 +16,14 @@ Never register a directory or lookup callback that serves user-uploaded or third
 - **Icon name validation:** names must be non-empty ASCII segments (`A-Z`, `a-z`, `0-9`, `-`, `_`) separated by `.`. Slashes (`/`), `..`, empty segments, whitespace and non-ASCII characters are rejected with `Error::InvalidName` before any custom lookup callback runs.
 - **Passive SVG subset:** before inserting attributes, the renderer strips a supported leading XML declaration, checks balanced tags with a single `<svg>` root, and enforces an allowlist of passive SVG elements (common shapes, groups, text, gradients and filters). It rejects `<script>`, `<style>`, `<foreignObject>`, malformed tags, and nested markup inside `<title>` or `<desc>` with `Error::InvalidSvg`. This check prevents accidental markup corruption during attribute injection; it does not sanitize SVG attributes or URLs such as `href` or `xlink:href`.
 - **Attribute name checks:** names must start with an ASCII letter or `_` and contain only ASCII letters, digits, `_`, `:`, `.` and `-`. Any name starting with `on` (case-insensitive, such as `onclick` or `ONLOAD`) is rejected with `Error::InvalidAttribute`.
-- **Plain value and title escaping:** double quotes in plain attribute values are encoded as `&quot;` so a value cannot close the surrounding HTML attribute. Plain string `title` values escape `<` and `>` inside `<title>...</title>` so they cannot inject child tags.
+- **Plain value and title escaping:** double quotes in plain attribute values are encoded as `&quot;` so a value cannot close the surrounding HTML attribute. Plain string `title` values escape `<` and `>` inside `<title>...</title>` and do not expand replacement references. Blade HTML values, including the result of `e(...)`, follow these same text rules.
 - **Prefix components fail closed on misses:** `<x-{prefix}-{icon} />` requires an exact icon match instead of silently rendering a fallback.
 
 ## What your application must still enforce
 
 - **Keep attribute names under application control.** Never build attribute keys from request parameters.
 - **Validate URL and CSS attribute values.** Escaping `"` stops attribute breakout, not `javascript:` URLs or untrusted `style` strings. If an attribute accepts a URL or CSS value, validate it in application code first.
-- **Reserve `Trusted(...)` for constant or application-owned markup.** `Trusted` disables quote escaping in `Svg::attr` and tag escaping in `<title>` (and keeps PHP `preg_replace` `$0`/`\0` replacement behaviour in titles). Never wrap request data or database text in `Trusted`.
-- **Mark template output as trusted HTML only when you wrote it.** In oxblade templates, ordinary string expressions arrive as plain text; values explicitly marked as trusted HTML by the template engine arrive as `Trusted`.
+- **Reserve the Rust API's `Trusted(...)` for constant or application-owned markup.** It disables quote escaping in `Svg::attr` and tag escaping in `<title>` and keeps PHP's replacement rules for titles. Never wrap request data or database text in `Trusted`. Oxblade's HTML marker does not opt in to this behaviour.
 
 ## Reporting a vulnerability
 

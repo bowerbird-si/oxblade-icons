@@ -12,6 +12,12 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
   `>=0.3.4, <0.4`, replacing 0.2. `blade::register` and `blade::register_with` now return
   `oxblade::error::Result` because directive registration can fail.
 
+### Security
+
+- **Breaking:** Blade HTML values (`Value::Html` and `AttributeValue::Html`), including the result of
+  `e(...)`, now render as plain text in icon titles and attributes. They no longer opt in to
+  `oxblade_icons::Trusted` or expand replacement references in titles.
+
 ### Migration from 0.1
 
 Update your application's direct `oxblade` and `oxblade-laravel` dependencies to
@@ -27,6 +33,24 @@ let env = blade::register(builder, icons)?.build();
 Use the same change for `blade::register_with`. Laravel apps still add
 `IconsServiceProvider` as before. Blade registration errors now propagate out of
 application boot. The core renderer and template syntax are unchanged.
+
+If you relied on Blade's HTML marker to pass application-owned markup through an icon title,
+move that render to Rust. Before, the template passed the HTML value directly:
+
+```blade
+{{ svg('demo-dot', { title: title_html }) }}
+```
+
+In Rust, opt in explicitly:
+
+```rust
+let svg = icons.svg_with(
+    "demo-dot",
+    Attributes::new().set("title", Trusted("Home <b>(1)</b>")),
+)?;
+```
+
+Keep using plain text for titles and attributes that come from user input.
 
 ## [0.1.0] - 2026-12-05
 

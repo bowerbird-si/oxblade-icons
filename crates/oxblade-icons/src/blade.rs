@@ -9,7 +9,7 @@ use oxblade::extend::{ComponentContext, Output, PrefixComponentRender};
 use oxblade::loader::Loader;
 use oxblade::value::Value;
 
-use crate::{AttrValue, Attributes, Icons, Trusted};
+use crate::{AttrValue, Attributes, Icons};
 
 /// Select which Blade Icons components are registered.
 #[derive(Clone, Debug)]
@@ -150,7 +150,8 @@ fn attributes_from(values: &Value<'_>) -> Result<Attributes> {
                     return Err(render_error(format!("invalid value for attribute {key:?}")));
                 }
                 Value::Bool(value) => AttrValue::Bool(value),
-                Value::Html(html) => Trusted(html.into_owned()).into(),
+                // Blade's HTML marker also covers escaped text from e().
+                Value::Html(html) => AttrValue::Text(html.into_owned()),
                 value => value.display()?.into(),
             };
             if integer_key {
@@ -200,8 +201,9 @@ fn component_arguments(bag: &AttributeBag) -> Result<(String, Attributes)> {
 
 fn convert(value: &AttributeValue) -> Option<AttrValue> {
     Some(match value {
-        AttributeValue::Text(text) | AttributeValue::Stringable(text) => text.clone().into(),
-        AttributeValue::Html(text) => Trusted(text.clone()).into(),
+        AttributeValue::Text(text) | AttributeValue::Stringable(text) | AttributeValue::Html(text) => {
+            AttrValue::Text(text.clone())
+        }
         AttributeValue::Bool(value) => (*value).into(),
         AttributeValue::Integer(value) => (*value).into(),
         AttributeValue::Float(value) => value.to_string().into(),
