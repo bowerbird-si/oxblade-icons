@@ -1,6 +1,8 @@
 # Laravel
 
-The `laravel` feature adds a service provider that builds the icon registry from application configuration, puts it in the container and registers the Blade extensions.
+Register `IconsServiceProvider` to configure icon sets, bind `Icons` in the container, and enable `oxblade` helpers.
+
+The `laravel` feature builds the icon registry from application configuration or environment defaults during boot.
 
 ## Install
 

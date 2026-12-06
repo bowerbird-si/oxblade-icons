@@ -1,6 +1,8 @@
 # Blade templates
 
-The `blade` feature registers four ways to render an icon in oxblade templates: the `svg()` helper, the `@svg` directive, `<x-icon>` and one component prefix per set.
+Register the `svg()` helper, `@svg` directive, `<x-icon>`, and per-set icon components in `oxblade` templates.
+
+The `blade` feature wires all four Blade Icons forms into an `oxblade` environment against your compiled icon registry.
 
 ## Install
 
