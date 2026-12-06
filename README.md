@@ -144,6 +144,14 @@ oxblade-laravel 0.2.
 22 tests · 14 PHP fixtures · 1 fuzz target (counted by `kit readme`)
 <!-- /kit:counts -->
 
+<!-- kit:related -->
+## Related packages
+
+- [`oxblade`](https://github.com/bowerbird-si/oxblade) ([docs](https://oss.bowerbird.si/oxblade/)): core Blade template engine that oxblade-icons plugs into.
+- [`oxblade-icon-sets`](https://github.com/bowerbird-si/oxblade-icon-sets) ([docs](https://oss.bowerbird.si/oxblade-icon-sets/)): generated Heroicons, Lucide, Phosphor, Tabler, Bootstrap and FA crates.
+- [`oxblade-adminlte`](https://github.com/bowerbird-si/oxblade-adminlte) ([docs](https://oss.bowerbird.si/oxblade-adminlte/)): dashboard layouts and menus on AdminLTE v4 using oxblade-icons.
+<!-- /kit:related -->
+
 ## Contributing
 
 Issues and pull requests are welcome, of any size: bug reports, failing test cases, docs fixes, new

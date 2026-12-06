@@ -2,8 +2,8 @@
 # `kit upgrade` updates [kit]; the rest is yours. Reference: the kit's README.
 
 [kit]
-version = "0.2.7"
-commit = "bd8927adcf315094d697d73165de70e2a6fbd236"
+version = "0.3.2"
+commit = "7f36222967538223988e71de6553097976d93889"
 
 [package]
 name = "oxblade-icons"
@@ -21,6 +21,18 @@ used_in_bowerbird = false       # true only when Bowerbird runs it
 [readme]
 listed = true                  # true once the package's listing on oss.bowerbird.si is approved; the site lists only packages with true
 scorecard_badge = false         # true once an OpenSSF Scorecard report is published
+
+[[readme.related]]
+package = "oxblade"
+why = "core Blade template engine that oxblade-icons plugs into"
+
+[[readme.related]]
+package = "oxblade-icon-sets"
+why = "generated Heroicons, Lucide, Phosphor, Tabler, Bootstrap and FA crates"
+
+[[readme.related]]
+package = "oxblade-adminlte"
+why = "dashboard layouts and menus on AdminLTE v4 using oxblade-icons"
 
 [ci]
 services = []                   # postgres, redis, mysql: started by `kit ci` in CI

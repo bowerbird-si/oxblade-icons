@@ -2,7 +2,7 @@
 
 Render inline SVG icons in Rust and oxblade.
 
-This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/bd8927adcf315094d697d73165de70e2a6fbd236/STANDARDS.md)
+This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/7f36222967538223988e71de6553097976d93889/STANDARDS.md)
 at the kit commit pinned in `kit.toml`. The skills in `.agents/skills/` teach the workflows; read the
 matching one before you start:
 
