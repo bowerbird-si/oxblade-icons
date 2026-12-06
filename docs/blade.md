@@ -2,6 +2,14 @@
 
 The `blade` feature registers four ways to render an icon in oxblade templates: the `svg()` helper, the `@svg` directive, `<x-icon>` and one component prefix per set.
 
+## Install
+
+```toml
+[dependencies]
+oxblade = ">=0.3.4, <0.4"
+oxblade-icons = "0.2"
+```
+
 ## Register
 
 Build the registry, then pass it to `blade::register` while building the oxblade environment:
@@ -25,7 +33,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 ```
 
 This example runs in CI as [examples/blade.rs](../crates/oxblade-icons/examples/blade.rs).
-Use `oxblade = ">=0.3.4, <0.4"` with this checkout. `blade::register` and `blade::register_with`
+`blade::register` and `blade::register_with`
 return an oxblade error if the engine cannot register `@svg`, for example when it is already reserved
 as a block directive's closing tag. In a Laravel for Rust application, use the
 [service provider](laravel.md) instead. It registers the same extensions.

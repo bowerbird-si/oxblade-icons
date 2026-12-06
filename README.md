@@ -19,7 +19,7 @@ itself generates.
 
 ```toml
 [dependencies]
-oxblade-icons = "0.1"
+oxblade-icons = "0.2"
 ```
 
 ```rust
@@ -52,7 +52,7 @@ To use a generated set instead of inline data, add its crate and register it wit
 
 ```toml
 [dependencies]
-oxblade-icons = "0.1"
+oxblade-icons = "0.2"
 oxblade-lucide = "0.1"
 ```
 
@@ -123,7 +123,7 @@ The crate has two optional layers on top of the core renderer:
 For the core renderer alone, turn the default off:
 
 ```toml
-oxblade-icons = { version = "0.1", default-features = false }
+oxblade-icons = { version = "0.2", default-features = false }
 ```
 
 The [guide](https://github.com/bowerbird-si/oxblade-icons/blob/main/docs/index.md) covers each part: registering sets, attributes and titles, the four Blade
@@ -137,9 +137,9 @@ forms, the Laravel provider, and a PHP-to-Rust table.
 | `oxblade-icons` | `laravel-rust` 0.2 | 1.99 |
 <!-- /kit:compatibility -->
 
-The upcoming release requires `oxblade` and, with the `laravel` feature, `oxblade-laravel`
-in the range `>=0.3.4, <0.4`. Both are tested at 0.3.4. The published `oxblade-icons` 0.1 release
-still targets both dependencies at 0.2.
+`oxblade-icons` 0.2 requires `oxblade` and, with the `laravel` feature, `oxblade-laravel`
+in the range `>=0.3.4, <0.4`. Both are tested at 0.3.4. If you are upgrading from 0.1,
+see the [migration notes](https://github.com/bowerbird-si/oxblade-icons/blob/main/CHANGELOG.md#migration-from-01).
 
 If you build a Blade environment directly, handle the registration result before calling `build()`:
 

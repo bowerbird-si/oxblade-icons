@@ -4,14 +4,11 @@ The `laravel` feature adds a service provider that builds the icon registry from
 
 ## Install
 
-Until the Oxblade 0.3 support ships on crates.io, point Cargo at a checkout of this repository.
-Adjust the path to match your directory layout.
-
 ```toml
 [dependencies]
 laravel-rust = { version = "0.2", default-features = false }
 oxblade-laravel = ">=0.3.4, <0.4"
-oxblade-icons = { path = "../oxblade-icons/crates/oxblade-icons", features = ["laravel"] }
+oxblade-icons = { version = "0.2", features = ["laravel"] }
 oxblade-heroicons = "0.1"
 ```
 

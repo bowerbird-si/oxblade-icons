@@ -6,6 +6,8 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-06
+
 ### Changed
 
 - **Breaking:** The `blade` and `laravel` features now require `oxblade` and `oxblade-laravel`
@@ -21,18 +23,26 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 ### Migration from 0.1
 
 Update your application's direct `oxblade` and `oxblade-laravel` dependencies to
-`">=0.3.4, <0.4"`. Handle the result before building the environment:
+`">=0.3.4, <0.4"`.
+
+Before, choose either registration call:
 
 ```rust
-// Before
 let env = blade::register(builder, icons).build();
-// After
-let env = blade::register(builder, icons)?.build();
+// Or, with custom component options:
+let env = blade::register_with(builder, icons, &options).build();
 ```
 
-Use the same change for `blade::register_with`. Laravel apps still add
-`IconsServiceProvider` as before. Blade registration errors now propagate out of
-application boot. The core renderer and template syntax are unchanged.
+After, handle the error in either call before building:
+
+```rust
+let env = blade::register(builder, icons)?.build();
+// Or, with custom component options:
+let env = blade::register_with(builder, icons, &options)?.build();
+```
+
+Laravel apps still add `IconsServiceProvider` as before. Blade registration errors now
+propagate out of application boot. The core renderer and template syntax are unchanged.
 
 If you relied on Blade's HTML marker to pass application-owned markup through an icon title,
 move that render to Rust. Before, the template passed the HTML value directly:

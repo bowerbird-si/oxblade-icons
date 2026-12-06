@@ -44,7 +44,7 @@ Fix the most common build, lookup, fallback, configuration and rendering errors 
 
 ## `Error::Deferred` when using `defer`
 
-**Cause:** PHP Blade Icons' `defer` attribute pushes icons into a Blade stack, which `oxblade-icons` 0.1 does not implement. Any `defer` attribute value other than boolean `false` returns `Error::Deferred`.
+**Cause:** PHP Blade Icons' `defer` attribute pushes icons into a Blade stack, which `oxblade-icons` does not implement. Any `defer` attribute value other than boolean `false` returns `Error::Deferred`.
 
 **Fix:** Remove `defer` from `<x-icon>` / `@svg` calls (or pass `defer: false` when migrating config maps that carry a boolean flag).
 
@@ -78,7 +78,7 @@ Fix the most common build, lookup, fallback, configuration and rendering errors 
 `oxblade-laravel`. Cargo can resolve both versions, but the environment builders and Blade extension
 registries are not interchangeable.
 
-**Fix:** With this checkout, set the application's direct dependencies on `oxblade` and
+**Fix:** With oxblade-icons 0.2, set the application's direct dependencies on `oxblade` and
 `oxblade-laravel` to `">=0.3.4, <0.4"`. Run `cargo tree -d` to look for duplicate versions.
-If you're staying on the published oxblade-icons 0.1 release, pair it with the 0.2 versions of both
+If you're staying on oxblade-icons 0.1, pair it with the 0.2 versions of both
 dependencies.

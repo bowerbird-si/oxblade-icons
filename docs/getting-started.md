@@ -8,14 +8,13 @@ Add the renderer and whichever icon set crate you need:
 
 ```toml
 [dependencies]
-oxblade-icons = "0.1"
+oxblade-icons = "0.2"
 oxblade-lucide = "0.1"
 ```
 
 All eight generated icon sets (`oxblade-heroicons`, `oxblade-lucide`, `oxblade-phosphor`, `oxblade-tabler`, `oxblade-bootstrap-icons`, `oxblade-feather`, `oxblade-fa` and `oxblade-lucide-lab`) are published from [oxblade-icon-sets](https://oss.bowerbird.si/oxblade-icon-sets/).
 
-Choose the Cargo features that match your application. The table describes this checkout.
-If you install the published 0.1 release from the snippet above, it uses oxblade and oxblade-laravel 0.2.
+Choose the Cargo features that match your application.
 
 | Feature | Default | Adds |
 | --- | --- | --- |
@@ -26,7 +25,7 @@ For the dependency-free core renderer alone (no template engine), turn off defau
 
 ```toml
 [dependencies]
-oxblade-icons = { version = "0.1", default-features = false }
+oxblade-icons = { version = "0.2", default-features = false }
 ```
 
 ## Render an icon
