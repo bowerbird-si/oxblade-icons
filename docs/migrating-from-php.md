@@ -2,6 +2,25 @@
 
 This page lists each blade-ui-kit/blade-icons call and its Rust equivalent, for code moving from PHP.
 
+## Side-by-side example
+
+PHP (`blade-ui-kit/blade-icons`):
+
+```php
+$html = svg('heroicon-o-home', 'size-6', ['aria-hidden' => 'true'])->toHtml();
+```
+
+Rust (`oxblade-icons`):
+
+```rust
+use oxblade_icons::{Attributes, Icons, icon_set};
+
+let icons = Icons::builder().set(icon_set!(oxblade_heroicons)).build()?;
+let html = icons
+    .svg("heroicon-o-home", "size-6", Attributes::new().decorative())?
+    .to_html();
+```
+
 ## Calls
 
 | PHP | Rust |

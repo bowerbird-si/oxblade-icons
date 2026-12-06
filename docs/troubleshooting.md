@@ -2,6 +2,18 @@
 
 Fix the most common build, lookup, fallback, configuration and rendering errors in oxblade-icons.
 
+## `Error` reference (`oxblade_icons::Error`)
+
+| Variant | Cause | Fix |
+| --- | --- | --- |
+| `Error::NotFound(name)` | Icon (and any configured fallback) was not found in registered sets | Check the prefix and icon key, or register the set crate |
+| `Error::InvalidName(name)` | Name contains `/`, `..`, spaces, empty segments, or non-ASCII characters | Use `.` for subfolders (for example `"brand-flags.be"`) |
+| `Error::InvalidAttribute(name)` | Attribute name is invalid or starts with `on` (case-insensitive) | Use safe DOM/Alpine attributes (`data-*`, `x-on:click`) or move handlers to `<button>` |
+| `Error::InvalidSvg(name)` | Source SVG lacks a balanced `<svg>` root or contains disallowed tags (`<script>`, `<style>`, `<!DOCTYPE>`) | Clean the source SVG to passive presentation attributes and test in CI |
+| `Error::DuplicateSet(name)` | Two sets share the same name or prefix | Give each custom set a unique name and prefix |
+| `Error::UnknownFallback(name)` | Set or global `.fallback(...)` points to an icon that does not exist | Pass an unprefixed key for set fallbacks and a prefixed name for global fallbacks |
+| `Error::Deferred` | Template or call passed `defer` with any value other than `false` | Remove `defer` (Blade stack deferral is not supported) |
+
 ## `Error::UnknownFallback` when calling `build()` or booting Laravel
 
 **Cause:** A set-level `.fallback("...")` or global `.fallback("...")` points to an icon that does not exist in the registry. Unlike PHP Blade Icons (which fails at render time or recurses), `oxblade-icons` validates every fallback up front without recursion.
@@ -82,3 +94,9 @@ registries are not interchangeable.
 `oxblade-laravel` to `">=0.3.4, <0.4"`. Run `cargo tree -d` to look for duplicate versions.
 If you're staying on oxblade-icons 0.1, pair it with the 0.2 versions of both
 dependencies.
+
+## Next steps
+
+- Review all four template forms in [Blade templates](blade.md).
+- Check SVG and title trust rules in [Security](security.md).
+- Browse tested integration patterns in the [Cookbook](cookbook.md).
