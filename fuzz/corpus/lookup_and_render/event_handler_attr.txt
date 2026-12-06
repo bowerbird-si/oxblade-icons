@@ -1,0 +1,6 @@
+dot
+w-6
+OnClick
+alert(1)
+Click
+<svg/>

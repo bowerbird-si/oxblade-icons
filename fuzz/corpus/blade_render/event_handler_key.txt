@@ -1,0 +1,5 @@
+demo-dot
+icon
+ONLOAD
+alert(1)
+Event test

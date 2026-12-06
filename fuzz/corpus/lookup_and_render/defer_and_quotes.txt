@@ -1,0 +1,6 @@
+dot
+" class="x
+defer
+true
+Title " < > &
+<svg><title>existing</title><path/></svg>

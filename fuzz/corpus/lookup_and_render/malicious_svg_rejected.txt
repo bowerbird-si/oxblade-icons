@@ -1,0 +1,6 @@
+dyn-custom
+w-4
+data-x
+1
+Safe
+<svg><foreignObject><script>alert(1)</script></foreignObject></svg>

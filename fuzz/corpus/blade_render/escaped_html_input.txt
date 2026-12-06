@@ -1,0 +1,5 @@
+demo-sub.dot
+&lt;svg&gt; "
+data-html
+&lt;script&gt;<b>hi</b>
+<b>$0 \0 &lt;script&gt; " '</b>

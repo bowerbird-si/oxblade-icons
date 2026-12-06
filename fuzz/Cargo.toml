@@ -11,11 +11,19 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-oxblade-icons = { path = "../crates/oxblade-icons", default-features = false }
+oxblade = ">=0.3.4, <0.4"
+oxblade-icons = { path = "../crates/oxblade-icons", features = ["blade"] }
 
 [[bin]]
 name = "lookup_and_render"
 path = "fuzz_targets/lookup_and_render.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "blade_render"
+path = "fuzz_targets/blade_render.rs"
 test = false
 doc = false
 bench = false

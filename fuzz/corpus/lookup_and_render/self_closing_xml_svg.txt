@@ -1,0 +1,6 @@
+dyn-custom
+h-5
+role
+img
+Self closing
+<?xml version="1.0" encoding="UTF-8"?><!-- ok --><svg viewBox="0 0 16 16"/>

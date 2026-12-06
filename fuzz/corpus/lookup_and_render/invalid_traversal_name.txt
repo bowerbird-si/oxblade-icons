@@ -1,0 +1,6 @@
+../etc/passwd
+w-4
+id
+bad
+Traversal
+<?xml version="1.0"?><svg><rect/></svg>

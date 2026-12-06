@@ -148,7 +148,7 @@ let env = blade::register(builder, icons)?.build();
 ```
 
 <!-- kit:counts -->
-25 tests · 14 PHP fixtures · 1 fuzz target (counted by `kit readme`)
+25 tests · 14 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
