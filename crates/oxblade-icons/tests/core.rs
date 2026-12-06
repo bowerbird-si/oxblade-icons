@@ -265,3 +265,16 @@ fn rejects_sources_with_html_integration_points() -> oxblade_icons::Result<()> {
     }
     Ok(())
 }
+
+#[test]
+fn enumerates_registered_sets() -> oxblade_icons::Result<()> {
+    static FIRST: &[(&str, &str)] = &[("dot", "<svg/>")];
+    static SECOND: &[(&str, &str)] = &[("pin", "<svg/>")];
+    let icons = Icons::builder()
+        .set(IconSet::from_static("alpha", "a", FIRST))
+        .set(IconSet::from_static("beta", "b", SECOND))
+        .build()?;
+    let summary: Vec<(&str, &str)> = icons.sets().map(|set| (set.name(), set.prefix())).collect();
+    assert_eq!(summary, vec![("alpha", "a"), ("beta", "b")]);
+    Ok(())
+}

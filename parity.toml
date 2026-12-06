@@ -106,3 +106,16 @@ tests = ["crates/oxblade-icons/tests/blade.rs::set_components_can_be_disabled_wi
 id = "filesystem-disks"
 upstream = "Factory::add ordered filesystem paths and named Illuminate disks"
 status = "planned"
+
+[[ability]]
+id = "factory-all"
+upstream = "Factory::all"
+status = "covered"
+tests = ["crates/oxblade-icons/tests/core.rs::enumerates_registered_sets"]
+core = true
+
+[[ability]]
+id = "icon-generator"
+upstream = "bin/blade-icons-generate and IconGenerator::generate (config/generation.php)"
+status = "diverged"
+reason = "Icon sets are generated offline into standalone Rust data crates (oxblade-icon-sets) rather than via a runtime PHP CLI generator."
