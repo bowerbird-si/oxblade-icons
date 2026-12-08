@@ -2,8 +2,8 @@
 # `kit upgrade` updates [kit]; the rest is yours. Reference: the kit's README.
 
 [kit]
-version = "0.3.10"
-commit = "56437ad8a04597c528b4e889b280136941912660"
+version = "0.3.13"
+commit = "4957c6f251380a5e6335617773fd0c2a6bf5096e"
 
 [package]
 name = "oxblade-icons"
