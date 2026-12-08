@@ -6,6 +6,19 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-08
+
+### Changed
+
+- **Breaking:** The `blade` and `laravel` features now require `oxblade` 0.5 and `oxblade-laravel` 0.5,
+  replacing 0.4.
+
+### Migration from 0.3
+
+Update your application's direct `oxblade` and `oxblade-laravel` dependencies to `"0.5"`. If your
+application disables default features on `oxblade` (`default-features = false`), opt back into any of
+`derive`, `format`, `check`, `structural`, or `markdown` that you use.
+
 ## [0.3.0] - 2026-12-08
 
 ### Changed
