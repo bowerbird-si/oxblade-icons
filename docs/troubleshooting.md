@@ -90,10 +90,9 @@ Fix the most common build, lookup, fallback, configuration and rendering errors 
 `oxblade-laravel`. Cargo can resolve both versions, but the environment builders and Blade extension
 registries are not interchangeable.
 
-**Fix:** With oxblade-icons 0.2, set the application's direct dependencies on `oxblade` and
-`oxblade-laravel` to `">=0.3.4, <0.4"`. Run `cargo tree -d` to look for duplicate versions.
-If you're staying on oxblade-icons 0.1, pair it with the 0.2 versions of both
-dependencies.
+**Fix:** With oxblade-icons 0.3, set the application's direct dependencies on `oxblade` and
+`oxblade-laravel` to `"0.4"`. Run `cargo tree -d` to look for duplicate versions.
+If you're staying on oxblade-icons 0.2, pair it with `">=0.3.4, <0.4"` (and 0.1 with 0.2).
 
 ## Next steps
 

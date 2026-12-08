@@ -9,12 +9,12 @@ The `laravel` feature builds the icon registry from application configuration or
 ```toml
 [dependencies]
 laravel-rust = { version = "0.2", default-features = false }
-oxblade-laravel = ">=0.3.4, <0.4"
-oxblade-icons = { version = "0.2", features = ["laravel"] }
+oxblade-laravel = "0.4"
+oxblade-icons = { version = "0.3", features = ["laravel"] }
 oxblade-heroicons = "0.1"
 ```
 
-The feature is tested with laravel-rust 0.2 and oxblade-laravel 0.3.4.
+The feature is tested with laravel-rust 0.2 and oxblade-laravel 0.4.
 
 ## Register the provider
 
