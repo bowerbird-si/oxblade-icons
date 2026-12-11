@@ -8,8 +8,8 @@ The `blade` feature wires all four Blade Icons forms into an `oxblade` environme
 
 ```toml
 [dependencies]
-oxblade = "0.5"
-oxblade-icons = "0.4"
+oxblade = "0.6"
+oxblade-icons = "0.5"
 ```
 
 ## Register

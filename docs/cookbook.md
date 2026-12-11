@@ -166,7 +166,7 @@ In oxblade templates, use `<x-icon>` or `svg()` / `@svg` when rendering dynamic 
 
 ```toml
 [dependencies]
-oxblade-icons = "0.4"
+oxblade-icons = "0.5"
 oxblade-heroicons = "0.1"
 oxblade-lucide = "0.1"
 oxblade-fa = "0.1"

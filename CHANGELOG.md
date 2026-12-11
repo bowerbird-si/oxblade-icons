@@ -6,6 +6,18 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-11
+
+### Changed
+
+- **Breaking:** The `blade` and `laravel` features now require `oxblade` 0.6, `oxblade-laravel` 0.6, and
+  `laravel-rust` 0.3, replacing 0.5 and 0.2.
+
+### Migration from 0.4
+
+Update your application's direct `oxblade` and `oxblade-laravel` dependencies to `"0.6"` and
+`laravel-rust` to `"0.3"`.
+
 ## [0.4.0] - 2026-12-08
 
 ### Changed

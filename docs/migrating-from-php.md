@@ -72,6 +72,10 @@ The installation package for a set, such as `blade-ui-kit/blade-heroicons`, beco
 - Attribute names starting with `on` are rejected.
 - Fallbacks must exist when the registry is built.
 
+## Upgrading from oxblade-icons 0.4
+
+Version `0.5` updates the `blade` and `laravel` features to require `oxblade` 0.6, `oxblade-laravel` 0.6, and `laravel-rust` 0.3. Update your application's direct `oxblade` and `oxblade-laravel` dependencies to `"0.6"` and `laravel-rust` to `"0.3"`.
+
 ## Upgrading from oxblade-icons 0.3
 
 Version `0.4` updates the `blade` and `laravel` features to require `oxblade` 0.5 and `oxblade-laravel` 0.5. Update your application's direct `oxblade` and `oxblade-laravel` dependencies to `"0.5"`; if you disable default features on `oxblade`, opt back into any of `derive`, `format`, `check`, `structural`, or `markdown` you use.
