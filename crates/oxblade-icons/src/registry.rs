@@ -420,7 +420,14 @@ mod tests {
     #[test]
     fn svg_exact_skips_set_and_global_fallbacks() -> Result<()> {
         let icons = Icons::builder()
-            .set(IconSet::from_static("solid", "fas", &[("backup", "<svg/>")]).fallback("backup"))
+            .set(
+                IconSet::from_static(
+                    "solid",
+                    "fas",
+                    &[("backup", "<svg/>"), ("bad", "<script>alert(1)</script>")],
+                )
+                .fallback("backup"),
+            )
             .set(IconSet::from_static(
                 "circle",
                 "fas-circle",
@@ -435,6 +442,19 @@ mod tests {
                 .unwrap_err();
             assert_eq!(error, Error::NotFound(format!("{prefix}-missing")));
         }
+
+        let unregistered = icons
+            .svg_exact("unknown", "backup", "", Attributes::new())
+            .unwrap_err();
+        assert_eq!(unregistered, Error::NotFound("unknown-backup".into()));
+
+        let invalid_name = icons
+            .svg_exact("fas", "../secret", "", Attributes::new())
+            .unwrap_err();
+        assert!(matches!(invalid_name, Error::InvalidName(_)));
+
+        let invalid_svg = icons.svg_exact("fas", "bad", "", Attributes::new()).unwrap_err();
+        assert!(matches!(invalid_svg, Error::InvalidSvg(_)));
         Ok(())
     }
 
