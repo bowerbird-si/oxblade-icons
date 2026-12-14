@@ -1,6 +1,6 @@
 # Rendering icons
 
-This page covers the three render calls, the attribute bag, titles and accessible labels, and the errors a render can return.
+This page covers the render calls, the attribute bag, titles and accessible labels, and the errors a render can return.
 
 ## The calls
 
@@ -9,6 +9,9 @@ This page covers the three render calls, the attribute bag, titles and accessibl
 | `icons.svg(name, class, attributes)` | `svg($name, $class, $attributes)` | Class and attributes |
 | `icons.svg_with(name, attributes)` | `svg($name, $attributes)` | Attributes only |
 | `icons.icon(name)` | `svg($name)` | No per-call defaults |
+| `icons.svg_exact(prefix, icon, class, attributes)` | `<x-{prefix}-{icon}>` | Explicit set prefix and icon name, with defaults applied |
+
+Use `svg_exact` when you know the set prefix and icon name separately. For example, `svg_exact("fas", "circle-check", …)` selects `circle-check` from `fas` even if `fas-circle` is registered. An exact lookup skips fallbacks.
 
 Each returns `Result<Svg>`. `Svg::to_html()` returns the markup, and `Svg` also implements `Display`:
 
@@ -98,7 +101,7 @@ they are, like PHP's fluent methods.
 
 | Error | When |
 | --- | --- |
-| `NotFound(name)` | The icon and every fallback are missing |
+| `NotFound(name)` | The icon and every fallback are missing, or an exact lookup missed |
 | `InvalidName(name)` | An icon, set or prefix name has characters outside letters, digits, `-` and `_` (and `.` between parts of an icon name) |
 | `InvalidAttribute(name)` | An attribute name is malformed or starts with `on` |
 | `InvalidSvg(detail)` | A source SVG is malformed or contains rejected elements such as `script`, `style`, `foreignObject` or nested markup in `title`/`desc` |

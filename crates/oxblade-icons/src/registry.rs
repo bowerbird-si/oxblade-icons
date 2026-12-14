@@ -266,14 +266,24 @@ impl Icons {
         Err(Error::NotFound(name.into()))
     }
 
-    #[cfg(feature = "blade")]
-    pub(crate) fn svg_exact(
-        &self,
-        prefix: &str,
-        icon: &str,
-        class: &str,
-        attributes: Attributes,
-    ) -> Result<Svg> {
+    /// Render an icon from the set with the given prefix, like Blade Icons'
+    /// `<x-{prefix}-{icon}>` component.
+    ///
+    /// Pass the set prefix and the icon name separately to disambiguate overlapping
+    /// prefixes. Global and set defaults apply. If the set or icon is missing,
+    /// this returns [`Error::NotFound`] without trying fallbacks.
+    ///
+    /// ```
+    /// use oxblade_icons::{Attributes, IconSet, Icons};
+    ///
+    /// let icons = Icons::builder()
+    ///     .set(IconSet::from_static("demo", "demo", &[("dot", "<svg><circle/></svg>")]))
+    ///     .build()?;
+    /// let svg = icons.svg_exact("demo", "dot", "size-4", Attributes::new())?;
+    /// assert_eq!(svg.name(), "dot");
+    /// # Ok::<(), oxblade_icons::Error>(())
+    /// ```
+    pub fn svg_exact(&self, prefix: &str, icon: &str, class: &str, attributes: Attributes) -> Result<Svg> {
         if let Some(set) = self.sets.iter().find(|set| set.prefix == prefix)
             && let Some(svg) = set.get(icon)?
         {
@@ -378,5 +388,78 @@ fn lookup_key(name: &str) -> Result<Cow<'_, str>> {
         Ok(Cow::Owned(name.replace('.', "/")))
     } else {
         Ok(Cow::Borrowed(name))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn svg_exact_selects_the_given_prefix_when_prefixes_overlap() -> Result<()> {
+        let icons = Icons::builder()
+            .set(IconSet::from_static(
+                "solid",
+                "fas",
+                &[("circle-check", "<svg><circle/></svg>")],
+            ))
+            .set(IconSet::from_static(
+                "circle",
+                "fas-circle",
+                &[("check", "<svg><path/></svg>")],
+            ))
+            .build()?;
+
+        let solid = icons.svg_exact("fas", "circle-check", "", Attributes::new())?;
+        let circle = icons.svg_exact("fas-circle", "check", "", Attributes::new())?;
+        assert_eq!(solid.contents(), "<svg><circle/></svg>");
+        assert_eq!(circle.contents(), "<svg><path/></svg>");
+        Ok(())
+    }
+
+    #[test]
+    fn svg_exact_skips_set_and_global_fallbacks() -> Result<()> {
+        let icons = Icons::builder()
+            .set(IconSet::from_static("solid", "fas", &[("backup", "<svg/>")]).fallback("backup"))
+            .set(IconSet::from_static(
+                "circle",
+                "fas-circle",
+                &[("check", "<svg/>")],
+            ))
+            .fallback("fas-backup")
+            .build()?;
+
+        for prefix in ["fas", "fas-circle"] {
+            let error = icons
+                .svg_exact(prefix, "missing", "", Attributes::new())
+                .unwrap_err();
+            assert_eq!(error, Error::NotFound(format!("{prefix}-missing")));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn svg_exact_applies_global_and_set_defaults() -> Result<()> {
+        let icons = Icons::builder()
+            .class("global")
+            .attributes(Attributes::new().set("data-global", "yes").size(16))
+            .set(
+                IconSet::from_static("solid", "fas", &[("check", "<svg/>")])
+                    .class("solid")
+                    .attributes(Attributes::new().set("data-set", "yes").set("width", 20)),
+            )
+            .build()?;
+
+        let svg = icons.svg_exact("fas", "check", "call", Attributes::new().set("height", 24))?;
+        assert_eq!(
+            svg.attributes(),
+            &Attributes::new()
+                .set("data-global", "yes")
+                .set("width", 20)
+                .set("height", 24)
+                .set("data-set", "yes")
+                .set("class", "global solid call")
+        );
+        Ok(())
     }
 }

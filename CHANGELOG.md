@@ -6,6 +6,12 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-14
+
+### Added
+
+- `Icons::svg_exact` is available without the `blade` feature and renders by explicit set prefix and icon name.
+
 ## [0.5.0] - 2026-12-11
 
 ### Changed
