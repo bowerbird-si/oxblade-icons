@@ -8,7 +8,7 @@ Add the renderer and whichever icon set crate you need:
 
 ```toml
 [dependencies]
-oxblade-icons = "0.6"
+oxblade-icons = "0.7"
 oxblade-lucide = "0.1"
 ```
 
@@ -18,14 +18,14 @@ Choose the Cargo features that match your application.
 
 | Feature | Default | Adds |
 | --- | --- | --- |
-| `blade` | yes | `blade::register` for [oxblade](https://oss.bowerbird.si/oxblade/) 0.6 templates (`svg()`, `@svg`, `<x-icon>`, `<x-{prefix}-{icon}>`) |
-| `laravel` | no | `laravel::IconsServiceProvider`, `IconsConfig`, `embedded_set` and console commands for Laravel for Rust 0.4 with oxblade-laravel 0.6 |
+| `blade` | yes | `blade::register` for [oxblade](https://oss.bowerbird.si/oxblade/) 0.8 templates (`svg()`, `@svg`, `<x-icon>`, `<x-{prefix}-{icon}>`) |
+| `laravel` | no | `laravel::IconsServiceProvider`, `IconsConfig`, `embedded_set` and console commands for Laravel for Rust 0.5 with oxblade-laravel 0.8 |
 
 For the dependency-free core renderer alone (no template engine), turn off default features:
 
 ```toml
 [dependencies]
-oxblade-icons = { version = "0.6", default-features = false }
+oxblade-icons = { version = "0.7", default-features = false }
 ```
 
 ## Render an icon

@@ -1,7 +1,7 @@
 # oxblade-icons
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-icons/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-icons/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/oxblade-icons?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/oxblade-icons) [![docs.rs](https://img.shields.io/docsrs/oxblade-icons?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/oxblade-icons) [![PHP parity: core](https://img.shields.io/badge/parity-core%20%C2%B7%2014%20fixtures-green?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-icons/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-icons/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/oxblade-icons?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/oxblade-icons) [![docs.rs](https://img.shields.io/docsrs/oxblade-icons?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/oxblade-icons) [![PHP parity: core](https://img.shields.io/badge/parity-core%20%C2%B7%2014%20fixtures-green?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Rust port of [`blade-ui-kit/blade-icons`](https://github.com/driesvints/blade-icons): render inline SVG icons in Rust and oxblade.
@@ -19,7 +19,7 @@ itself generates.
 
 ```toml
 [dependencies]
-oxblade-icons = "0.6"
+oxblade-icons = "0.7"
 ```
 
 ```rust
@@ -52,7 +52,7 @@ To use a generated set instead of inline data, add its crate and register it wit
 
 ```toml
 [dependencies]
-oxblade-icons = "0.6"
+oxblade-icons = "0.7"
 oxblade-lucide = "0.1"
 ```
 
@@ -117,13 +117,13 @@ The crate has two optional layers on top of the core renderer:
 
 | Feature | Default | Adds |
 | --- | --- | --- |
-| `blade` | yes | `blade::register`: the `svg()` helper, `@svg`, `<x-icon>` and one component prefix per set, on [oxblade](https://github.com/bowerbird-si/oxblade) 0.6 |
-| `laravel` | no | `laravel::IconsServiceProvider` and `laravel::IconsConfig`, for Laravel for Rust 0.4 with oxblade-laravel 0.6 |
+| `blade` | yes | `blade::register`: the `svg()` helper, `@svg`, `<x-icon>` and one component prefix per set, on [oxblade](https://github.com/bowerbird-si/oxblade) 0.8 |
+| `laravel` | no | `laravel::IconsServiceProvider` and `laravel::IconsConfig`, for Laravel for Rust 0.5 with oxblade-laravel 0.8 |
 
 For the core renderer alone, turn the default off:
 
 ```toml
-oxblade-icons = { version = "0.6", default-features = false }
+oxblade-icons = { version = "0.7", default-features = false }
 ```
 
 The [guide](https://github.com/bowerbird-si/oxblade-icons/blob/main/docs/index.md) covers each part: registering sets, attributes and titles, the four Blade
@@ -134,11 +134,11 @@ forms, the Laravel provider, and a PHP-to-Rust table.
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `oxblade-icons` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
+| `oxblade-icons` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
 <!-- /kit:compatibility -->
 
-`oxblade-icons` 0.5 requires `oxblade` 0.7 and, with the `laravel` feature, `oxblade-laravel` 0.6 and `laravel-rust` 0.4.
-If you are upgrading from 0.4, see the [migration notes](https://github.com/bowerbird-si/oxblade-icons/blob/main/CHANGELOG.md#migration-from-04).
+`oxblade-icons` 0.7 requires `oxblade` 0.8 and, with the `laravel` feature, `oxblade-laravel` 0.8 and `laravel-rust` 0.5.
+If you are upgrading from 0.6, see the [migration notes](https://github.com/bowerbird-si/oxblade-icons/blob/main/CHANGELOG.md#migration-from-06).
 
 If you build a Blade environment directly, handle the registration result before calling `build()`:
 
