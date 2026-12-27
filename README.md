@@ -19,7 +19,7 @@ itself generates.
 
 ```toml
 [dependencies]
-oxblade-icons = "0.7"
+oxblade-icons = "0.8"
 ```
 
 ```rust
@@ -52,7 +52,7 @@ To use a generated set instead of inline data, add its crate and register it wit
 
 ```toml
 [dependencies]
-oxblade-icons = "0.7"
+oxblade-icons = "0.8"
 oxblade-lucide = "0.1"
 ```
 
@@ -117,13 +117,13 @@ The crate has two optional layers on top of the core renderer:
 
 | Feature | Default | Adds |
 | --- | --- | --- |
-| `blade` | yes | `blade::register`: the `svg()` helper, `@svg`, `<x-icon>` and one component prefix per set, on [oxblade](https://github.com/bowerbird-si/oxblade) 0.8 |
-| `laravel` | no | `laravel::IconsServiceProvider` and `laravel::IconsConfig`, for Laravel for Rust 0.5 with oxblade-laravel 0.8 |
+| `blade` | yes | `blade::register`: the `svg()` helper, `@svg`, `<x-icon>` and one component prefix per set, on [oxblade](https://github.com/bowerbird-si/oxblade) 0.9 |
+| `laravel` | no | `laravel::IconsServiceProvider` and `laravel::IconsConfig`, for Laravel for Rust 0.7 with oxblade-laravel 0.9 |
 
 For the core renderer alone, turn the default off:
 
 ```toml
-oxblade-icons = { version = "0.7", default-features = false }
+oxblade-icons = { version = "0.8", default-features = false }
 ```
 
 The [guide](https://github.com/bowerbird-si/oxblade-icons/blob/main/docs/index.md) covers each part: registering sets, attributes and titles, the four Blade
@@ -134,11 +134,11 @@ forms, the Laravel provider, and a PHP-to-Rust table.
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `oxblade-icons` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
+| `oxblade-icons` | `laravel-rust` 0.7 | 0.7.0 | 0.7.0 | 1.99 |
 <!-- /kit:compatibility -->
 
-`oxblade-icons` 0.7 requires `oxblade` 0.8 and, with the `laravel` feature, `oxblade-laravel` 0.8 and `laravel-rust` 0.5.
-If you are upgrading from 0.6, see the [migration notes](https://github.com/bowerbird-si/oxblade-icons/blob/main/CHANGELOG.md#migration-from-06).
+`oxblade-icons` 0.8 requires `oxblade` 0.9 and, with the `laravel` feature, `oxblade-laravel` 0.9 and `laravel-rust` 0.7.
+If you are upgrading from 0.7, see the [migration notes](https://github.com/bowerbird-si/oxblade-icons/blob/main/CHANGELOG.md#migration-from-07).
 
 If you build a Blade environment directly, handle the registration result before calling `build()`:
 
